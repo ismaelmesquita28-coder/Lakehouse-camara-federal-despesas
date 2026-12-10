@@ -20,7 +20,7 @@ setup ─┬─ bronze_deputados ── silver_deputados ─┬─ gold
 | setup | `src/00_setup.py` | catálogo, schemas `bronze`/`silver`/`gold`, volumes `landing` e `checkpoints` | só `IF NOT EXISTS` |
 | Bronze | `src/01_bronze.py` (um notebook, widget `topico`) | `landing/<topico>/...json`, `bronze.deputados_raw`, `bronze.despesas_raw` | cada arquivo conferido contra o `X-Total-Count` da API; mês gravado inteiro ou não gravado; Auto Loader com um checkpoint por tópico |
 | Silver | `src/02_silver_deputados.py`, `src/02_silver_despesas.py` | `silver.deputados`, `silver.despesas` | contrato explícito com `COMMENT`, escopo com contagens, 8 regras de qualidade, `MERGE` por chave com versão (o 2º `MERGE` mexe em 0 linhas) |
-| Gold | `src/03_gold.py` | *(próxima etapa)* | `CREATE OR REPLACE` |
+| Gold | `src/03_gold.py` | `gold.gasto_por_tipo_mes`, `gold.maiores_fornecedores`, `gold.gasto_por_uf_mes` | `CREATE OR REPLACE`, `COMMENT` em toda coluna, soma conferida contra a Silver |
 
 ## Decisões que o dado obrigou
 
@@ -33,6 +33,7 @@ setup ─┬─ bronze_deputados ── silver_deputados ─┬─ gold
 | 4 "CNPJs" como `00000000000006` (2.908 linhas) são telefonia interna da Câmara | regra de qualidade marca (`dq_alertas`); a Gold tira do ranking de fornecedores |
 | 242 meses de deputado passam da cota mensal | **não** é regra: o saldo da cota acumula ao longo do ano |
 | Quem trocou de partido aparece uma vez por partido, sem data | `silver.deputados` tem uma linha por deputado e partido |
+| Os deputados que trocaram de partido somam 31% do gasto, e a API não diz quando trocaram | a Gold **não** tem gasto por partido: seria chute. Próximo passo: tópico `/deputados/{id}/historico`, que tem as datas |
 
 ## Rodar
 
