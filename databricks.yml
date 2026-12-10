@@ -1,0 +1,42 @@
+# Databricks Asset Bundle · Lakehouse da Câmara
+# Pergunta: onde vai o dinheiro da cota parlamentar (CEAP)?
+#
+#   databricks bundle validate
+#   databricks bundle deploy -t dev
+#   databricks bundle run -t dev lake_camara
+#   databricks bundle run -t dev lake_camara --params meses=todos   # ano inteiro
+
+bundle:
+  name: lake_camara
+
+include:
+  - resources/*.yml
+
+variables:
+  catalogo:
+    description: Catálogo do Unity Catalog onde ficam bronze, silver e gold
+    default: camara
+  ano:
+    description: Ano das despesas a extrair
+    default: "2025"
+  meses:
+    description: Meses a extrair, separados por vírgula (1,2,3) ou "todos"
+    default: "1,2,3"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-b8936182-5138.cloud.databricks.com
+    variables:
+      catalogo: camara_dev     # dev nunca escreve nas tabelas de prod
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-b8936182-5138.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalogo: camara
+      meses: todos

@@ -1,0 +1,54 @@
+# Job medalhão: setup -> Bronze (um tópico por task, em paralelo) -> Silver -> Gold.
+# Serverless: os notebooks declaram environment_version = "6".
+
+resources:
+  jobs:
+    lake_camara:
+      name: lake_camara
+
+      # Parâmetros do Job valem para todas as tasks e vencem os base_parameters.
+      parameters:
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: ano
+          default: ${var.ano}
+        - name: meses
+          default: ${var.meses}
+
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ../src/00_setup.py
+
+        # ---------- Bronze: um notebook, um tópico por task
+        - task_key: bronze_deputados
+          depends_on:
+            - task_key: setup
+          notebook_task:
+            notebook_path: ../src/01_bronze.py
+            base_parameters:
+              topico: deputados
+              extrair: sim
+
+        - task_key: bronze_despesas
+          depends_on:
+            - task_key: setup
+          notebook_task:
+            notebook_path: ../src/01_bronze.py
+            base_parameters:
+              topico: despesas
+              extrair: sim
+
+        # ---------- Silver e Gold
+        - task_key: silver
+          depends_on:
+            - task_key: bronze_deputados
+            - task_key: bronze_despesas
+          notebook_task:
+            notebook_path: ../src/02_silver.py
+
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: ../src/03_gold.py
