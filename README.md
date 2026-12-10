@@ -51,6 +51,20 @@ Cada execução **reextrai** os meses pedidos e a lista de deputados: a landing 
 usa a mais nova de cada mês. Um mês leva cerca de 2 minutos (uma chamada por deputado); o ano inteiro, cerca de 25.
 As tarefas de Bronze tentam de novo até 2 vezes se a API falhar.
 
+## Job (`resources/lakehouse_camara_federal_despesas.job.yml`)
+
+| Onde | Parâmetro | Para quê |
+|---|---|---|
+| Job | `catalogo`, `legislatura`, `ano`, `meses` | valem para todas as tasks; vêm das variáveis do bundle (dev usa `camara_dev`, prod usa `camara` e `meses=todos`) |
+| Task `bronze_*` | `topico` (`deputados` / `despesas`), `extrair` | o mesmo notebook `01_bronze.py` vira duas tasks; o tópico decide endpoint, pasta e tabela |
+
+`depends_on`: `setup` → `bronze_deputados` e `bronze_despesas` (em paralelo) → `silver_deputados` → `silver_despesas`
+(que espera também `bronze_despesas`) → `gold`. As tasks de Bronze tentam de novo até 2 vezes; o Job tem limite de 2 h.
+
+**Execução completa de referência** (dev, parâmetros padrão `camara_dev` / 57 / 2025 / `1,2,3`):
+[run 600799801780320](https://dbc-b8936182-5138.cloud.databricks.com/jobs/239664008104320/runs/600799801780320):
+6 de 6 tasks com sucesso na 1ª tentativa, em 6 min 19 s. A Gold soma R$ 61.132.345,15, igual à Silver.
+
 ## Repositório e Git folder
 
 - GitHub: https://github.com/ismaelmesquita28-coder/Lakehouse-camara-federal-despesas
