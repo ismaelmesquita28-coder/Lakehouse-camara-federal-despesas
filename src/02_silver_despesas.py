@@ -234,7 +234,7 @@ decisoes = [
     ("data do documento fora do mês de competência",           escopo.fora_mes,     "ficam: ano/mes é a competência da cota; a data é a do papel"),
     ("empate na chave natural (seq > 1)",                      escopo.seq,          "ficam, separados pelo seq"),
     ("valor líquido zero",                                     escopo.zero,         "ficam: documento lançado e não reembolsado"),
-    ("fornecedor sem CNPJ/CPF válido",                         escopo.forn_outro,   "ficam, com tipo_fornecedor = OUTRO"),
+    ("fornecedor sem 11 nem 14 dígitos",                       escopo.forn_outro,   "ficam, com tipo_fornecedor = OUTRO (o dígito verificador é a regra cnpj_cpf_invalido, seção 4.1)"),
     ("glosa não informada (auxílio-moradia)",                  escopo.sem_glosa,    "ficam, com valor_glosa nula: zero seria inventar o dado"),
 ]
 display(spark.createDataFrame(decisoes, "decisao string, linhas long, o_que_a_silver_faz string"))
@@ -263,7 +263,7 @@ display(spark.createDataFrame(decisoes, "decisao string, linhas long, o_que_a_si
 # MAGIC | `valor_fora_da_faixa` | menor valor −3.912,52 (estorno de passagem), maior 70.000,00 (fretamento de aeronave, real). Faixa = cerca de 2× os extremos: −10 mil a 150 mil, e nunca zero | MARCA |
 # MAGIC | `data_longe_da_competencia` | a data do papel vai de 349 dias **antes** a 89 dias **depois** do mês da cota. Depois do mês é normal (fatura do mês seguinte); mais de 90 dias de distância, para qualquer lado, é suspeito | MARCA |
 # MAGIC | `cnpj_cpf_invalido` | 2.908 linhas com 4 "CNPJs" como `00000000000006`, que não passam no dígito verificador. São telefonia **interna** da Câmara (fornecedor "RAMAL", "CELULAR FUNCIONAL"): gasto real, sem fornecedor de verdade. Ficam, mas a Gold não deve contá-los num ranking de fornecedores | MARCA |
-# MAGIC | `liquido_diferente_de_documento_menos_glosa` | 24 linhas em que o reembolso não é documento − glosa (a API divide o documento em duas linhas) | MARCA |
+# MAGIC | `liquido_diferente_de_documento_menos_glosa` | 24 linhas em que o reembolso não é documento − glosa, sem glosa que explique a diferença (ex.: documento de 11.500,00, líquido de 5.750,00, glosa 0). A causa não está no dado: fica marcado | MARCA |
 # MAGIC
 # MAGIC **Regras que parecem óbvias e o dado derrubou** (a "profundidade negativa" deste projeto):
 # MAGIC - *"o gasto do deputado no mês não passa da cota mensal"*: 242 meses de deputado passam. Não é erro: o saldo da

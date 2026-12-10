@@ -183,6 +183,7 @@ def contar_despesas(conteudo):
 # MAGIC
 # MAGIC | Chave | Para que serve |
 # MAGIC |---|---|
+# MAGIC | `descricao` | `COMMENT` da tabela Bronze |
 # MAGIC | `endpoint` | documentação: o que é chamado na API |
 # MAGIC | `pasta` | molde da subpasta da landing, preenchido com os parâmetros |
 # MAGIC | `particao` | as chaves da `pasta`, que o Auto Loader vira coluna |
@@ -194,6 +195,7 @@ def contar_despesas(conteudo):
 
 TOPICOS = {
     "deputados": {
+        "descricao": "Bronze de deputados: 1 linha = 1 extração da lista /deputados de uma legislatura, JSON como veio (dados + total_api)",
         "endpoint": "/deputados?idLegislatura={legislatura}",
         "pasta":    "legislatura={legislatura}",
         "particao": "legislatura",
@@ -208,6 +210,7 @@ TOPICOS = {
             ORDER BY legislatura, extraido_em""",
     },
     "despesas": {
+        "descricao": "Bronze de despesas da cota parlamentar: 1 linha = 1 extração de 1 mês, JSON como veio (registros por deputado, com total_api)",
         "endpoint": "/deputados/{id}/despesas?ano={ano}&mes={mes}  (um por deputado da legislatura)",
         "pasta":    "ano={ano}/mes={mes:02d}",
         "particao": "ano,mes",
@@ -373,6 +376,7 @@ def carregar_bronze():
 
 
 carregar_bronze()
+spark.sql(f"COMMENT ON TABLE {TABELA} IS '{cfg['descricao']}'")
 
 # COMMAND ----------
 

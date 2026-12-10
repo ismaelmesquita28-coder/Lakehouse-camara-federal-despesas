@@ -5,6 +5,7 @@ resources:
   jobs:
     lakehouse_camara_federal_despesas:
       name: Lakehouse-camara-federal-despesas
+      timeout_seconds: 7200       # 2 h: o ano inteiro leva ~25 min; mais que isso é a API travada
 
       # Parâmetros do Job valem para todas as tasks e vencem os base_parameters.
       parameters:
@@ -31,6 +32,10 @@ resources:
             base_parameters:
               topico: deputados
               extrair: sim
+          # A API às vezes oscila. Tentar de novo é seguro: o mês é gravado inteiro ou não é
+          # gravado, e cada extração vira um arquivo novo na landing.
+          max_retries: 2
+          min_retry_interval_millis: 120000
 
         - task_key: bronze_despesas
           depends_on:
@@ -40,8 +45,12 @@ resources:
             base_parameters:
               topico: despesas
               extrair: sim
+          # A API às vezes oscila. Tentar de novo é seguro: o mês é gravado inteiro ou não é
+          # gravado, e cada extração vira um arquivo novo na landing.
+          max_retries: 2
+          min_retry_interval_millis: 120000
 
-        # ---------- Silver: uma tabela por task, cada uma espera só a sua Bronze
+        # ---------- Silver: uma tabela por task; despesas espera também a Silver de deputados (regra de qualidade)
         - task_key: silver_deputados
           depends_on:
             - task_key: bronze_deputados
