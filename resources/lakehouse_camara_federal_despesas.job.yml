@@ -10,6 +10,8 @@ resources:
       parameters:
         - name: catalogo
           default: ${var.catalogo}
+        - name: legislatura
+          default: ${var.legislatura}
         - name: ano
           default: ${var.ano}
         - name: meses

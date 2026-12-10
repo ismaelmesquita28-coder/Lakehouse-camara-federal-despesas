@@ -16,6 +16,9 @@ variables:
   catalogo:
     description: Catálogo do Unity Catalog onde ficam bronze, silver e gold
     default: camara
+  legislatura:
+    description: Legislatura dos deputados (57 = 2023-2027)
+    default: "57"
   ano:
     description: Ano das despesas a extrair
     default: "2025"
