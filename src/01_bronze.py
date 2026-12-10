@@ -24,7 +24,7 @@
 # MAGIC | | O que a API faz | O que a gente decide |
 # MAGIC |---|---|---|
 # MAGIC | Autenticação | nenhuma | — |
-# MAGIC | Paginação | `itens` + `pagina`; o corpo traz `links` com `next` enquanto houver página, e o cabeçalho `X-Total-Count` diz o total | seguir o `next` e **conferir** o que veio contra o `X-Total-Count` |
+# MAGIC | Paginação | `itens` + `pagina`; o corpo traz `links` com `next` enquanto houver página, e o cabeçalho `X-Total-Count` diz o total. **Pegadinha:** com exatamente 100 itens vem um `next` para uma página vazia, que responde `X-Total-Count: 0` | seguir o `next` até uma página vazia ou sem `next`, e **conferir** o que veio contra o `X-Total-Count` **da primeira página** |
 # MAGIC | `/deputados?idLegislatura=57` | 879 linhas, não 513: **o mesmo deputado aparece uma vez por partido** em que esteve | a Bronze guarda as 879; a Silver decide o que é "o partido do deputado" |
 # MAGIC | `/deputados/{id}/despesas` sem `ano` | só os últimos meses | sempre pedir com `ano` **e** `mes` |
 # MAGIC | Despesas **por deputado** | não existe "todas as despesas do mês" | um mês = 1 chamada por deputado (centenas). Paralelismo pequeno + nova tentativa em 429/5xx |
@@ -117,14 +117,20 @@ def chamar(caminho, params, tentativas=6):
 
 
 def paginar(caminho, params):
-    """Segue o link `next` até a última página e confere com o X-Total-Count."""
+    """Segue o link `next` até a última página e confere com o X-Total-Count.
+
+    O total vale o da PRIMEIRA página. Com exatamente 100 itens, a API manda um `next` para uma
+    página 2 vazia que responde X-Total-Count: 0 (visto em fev/2025, deputados 139285 e 141485).
+    """
     dados, pagina, total = [], 1, None
     while True:
         r = chamar(caminho, {**params, "itens": ITENS, "pagina": pagina})
         corpo = r.json()
+        if total is None:
+            total = int(r.headers["X-Total-Count"])
         dados += corpo["dados"]
-        total = int(r.headers.get("X-Total-Count", len(dados)))
-        if not any(link["rel"] == "next" for link in corpo.get("links", [])):
+        tem_proxima = any(link["rel"] == "next" for link in corpo.get("links", []))
+        if not corpo["dados"] or not tem_proxima:
             break
         pagina += 1
     if len(dados) != total:
@@ -201,6 +207,56 @@ elif TOPICO == "deputados":
     extrair_deputados()
 else:
     extrair_despesas(ANO, MESES)
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 2.1 · Conferência da landing: o arquivo gravado tem o que a API disse que tinha?
+# MAGIC
+# MAGIC A conferência em memória (`paginar`) prova que **vieram** todas as linhas. Esta prova que elas **foram
+# MAGIC gravadas**: relê cada arquivo do volume e compara com o total que a API informou na hora da extração
+# MAGIC (`X-Total-Count`, guardado no próprio arquivo como `total_api`).
+# MAGIC
+# MAGIC | Tópico | A API informa | A gente conta no arquivo |
+# MAGIC |---|---|---|
+# MAGIC | `deputados` | `X-Total-Count` de `/deputados` | `len(dados)` |
+# MAGIC | `despesas` | `X-Total-Count` de **cada deputado**, somado no mês | `len(dados)` de cada deputado, somado; e quantos deputados vieram |
+# MAGIC
+# MAGIC Arquivo que não bate **para o Job aqui**, antes de chegar à Bronze.
+
+# COMMAND ----------
+
+def conferir_arquivo(caminho):
+    with open(caminho, encoding="utf-8") as f:
+        conteudo = json.load(f)
+    pasta = os.path.relpath(os.path.dirname(caminho), LANDING).replace(os.sep, "/")
+    if TOPICO == "deputados":
+        diz_a_api, veio = conteudo["total_api"], len(conteudo["dados"])
+        deputados_ok = True
+    else:
+        regs         = conteudo["registros"]
+        diz_a_api    = sum(r["total_api"] for r in regs)
+        veio         = sum(len(r["dados"]) for r in regs)
+        deputados_ok = conteudo["deputados"] == len(regs) and all(r["total_api"] == len(r["dados"]) for r in regs)
+    return (pasta, os.path.basename(caminho), conteudo["extraido_em"], diz_a_api, veio,
+            diz_a_api == veio and deputados_ok, os.path.getsize(caminho))
+
+
+arquivos = sorted(os.path.join(raiz, nome)
+                  for raiz, _, nomes in os.walk(LANDING) for nome in nomes if nome.endswith(".json"))
+assert arquivos, f"nenhum arquivo em {LANDING}"
+
+landing = spark.createDataFrame(
+    [conferir_arquivo(a) for a in arquivos],
+    "pasta string, arquivo string, extraido_em string, diz_a_api long, veio long, bate boolean, bytes long",
+)
+display(landing.orderBy("pasta", "extraido_em"))
+
+desta_execucao = landing.filter(F.col("extraido_em") == CARIMBO).count()
+print(f"{len(arquivos)} arquivo(s) na landing de {TOPICO}, {desta_execucao} desta execução")
+
+nao_batem = [r.pasta + "/" + r.arquivo for r in landing.filter(~F.col("bate")).collect()]
+assert not nao_batem, f"arquivo(s) da landing não batem com a API: {nao_batem}"
 
 # COMMAND ----------
 
