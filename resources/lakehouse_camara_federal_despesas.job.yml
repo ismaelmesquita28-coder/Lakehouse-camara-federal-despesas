@@ -3,8 +3,8 @@
 
 resources:
   jobs:
-    lake_camara:
-      name: lake_camara
+    lakehouse_camara_federal_despesas:
+      name: Lakehouse-camara-federal-despesas
 
       # Parâmetros do Job valem para todas as tasks e vencem os base_parameters.
       parameters:

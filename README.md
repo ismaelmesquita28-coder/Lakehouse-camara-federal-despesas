@@ -1,4 +1,4 @@
-# lake_camara
+# Lakehouse-camara-federal-despesas
 
 Pipeline medalhão no Databricks Free Edition com a API de Dados Abertos da Câmara dos Deputados.
 
@@ -22,6 +22,6 @@ O projeto é um Databricks Asset Bundle. O target `dev` grava no catálogo `cama
 
 ```powershell
 databricks bundle deploy -t dev
-databricks bundle run -t dev lake_camara
-databricks bundle run -t dev lake_camara --params meses=todos
+databricks bundle run -t dev lakehouse_camara_federal_despesas
+databricks bundle run -t dev lakehouse_camara_federal_despesas --params meses=todos
 ```

@@ -1,13 +1,13 @@
-# Databricks Asset Bundle · Lakehouse da Câmara
+# Databricks Asset Bundle · Lakehouse-camara-federal-despesas
 # Pergunta: onde vai o dinheiro da cota parlamentar (CEAP)?
 #
 #   databricks bundle validate
 #   databricks bundle deploy -t dev
-#   databricks bundle run -t dev lake_camara
-#   databricks bundle run -t dev lake_camara --params meses=todos   # ano inteiro
+#   databricks bundle run -t dev lakehouse_camara_federal_despesas
+#   databricks bundle run -t dev lakehouse_camara_federal_despesas --params meses=todos   # ano inteiro
 
 bundle:
-  name: lake_camara
+  name: lakehouse-camara-federal-despesas
 
 include:
   - resources/*.yml
