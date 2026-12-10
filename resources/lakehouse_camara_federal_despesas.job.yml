@@ -41,16 +41,23 @@ resources:
               topico: despesas
               extrair: sim
 
-        # ---------- Silver e Gold
-        - task_key: silver
+        # ---------- Silver: uma tabela por task, cada uma espera só a sua Bronze
+        - task_key: silver_deputados
           depends_on:
             - task_key: bronze_deputados
+          notebook_task:
+            notebook_path: ../src/02_silver_deputados.py
+
+        - task_key: silver_despesas
+          depends_on:
             - task_key: bronze_despesas
           notebook_task:
-            notebook_path: ../src/02_silver.py
+            notebook_path: ../src/02_silver_despesas.py
 
+        # ---------- Gold
         - task_key: gold
           depends_on:
-            - task_key: silver
+            - task_key: silver_deputados
+            - task_key: silver_despesas
           notebook_task:
             notebook_path: ../src/03_gold.py

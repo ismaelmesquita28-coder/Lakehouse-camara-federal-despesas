@@ -11,7 +11,7 @@ fornecedores concentram os gastos, e como isso varia mês a mês?
 |---|---|---|
 | setup | `src/00_setup.py` | catálogo, schemas `bronze`/`silver`/`gold`, volumes `landing` e `checkpoints` |
 | Bronze | `src/01_bronze.py` (um notebook, parâmetro `topico`) | `bronze.deputados_raw`, `bronze.despesas_raw` |
-| Silver | `src/02_silver.py` | `silver.deputados`, `silver.despesas` *(próxima etapa)* |
+| Silver | `src/02_silver_deputados.py`, `src/02_silver_despesas.py` | `silver.deputados`, `silver.despesas`: contrato explícito, MERGE por chave com versão |
 | Gold | `src/03_gold.py` | agregados para a pergunta *(próxima etapa)* |
 
 API: `https://dadosabertos.camara.leg.br/api/v2` (`/deputados` e `/deputados/{id}/despesas`), sem autenticação.
