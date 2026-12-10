@@ -50,3 +50,13 @@ databricks bundle run -t dev lakehouse_camara_federal_despesas --params meses=to
 Cada execução **reextrai** os meses pedidos e a lista de deputados: a landing guarda todas as versões, e a Silver
 usa a mais nova de cada mês. Um mês leva cerca de 2 minutos (uma chamada por deputado); o ano inteiro, cerca de 25.
 As tarefas de Bronze tentam de novo até 2 vezes se a API falhar.
+
+## Repositório e Git folder
+
+- GitHub: https://github.com/ismaelmesquita28-coder/Lakehouse-camara-federal-despesas
+- Git folder no Databricks: `/Workspace/Users/<seu usuário>/Lakehouse-camara-federal-despesas`, ligado a este
+  repositório pela conta do GitHub vinculada ao workspace (Settings → Linked accounts).
+
+O histórico tem um commit por etapa do projeto (estrutura, landing, Bronze, Silver, qualidade, Gold), feitos ao
+longo do trabalho. Para trazer para o workspace o que foi enviado ao GitHub, use **Pull** no Git folder; para
+publicar o Job a partir dele, rode `databricks bundle deploy` na pasta do Git folder ou na cópia local.
