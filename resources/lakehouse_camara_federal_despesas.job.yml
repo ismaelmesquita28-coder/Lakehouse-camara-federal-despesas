@@ -51,6 +51,7 @@ resources:
         - task_key: silver_despesas
           depends_on:
             - task_key: bronze_despesas
+            - task_key: silver_deputados    # regra de qualidade: todo deputado da despesa tem cadastro
           notebook_task:
             notebook_path: ../src/02_silver_despesas.py
 

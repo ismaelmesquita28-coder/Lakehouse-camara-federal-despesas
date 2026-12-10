@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS {SILVER} (
   num_ressarcimento     STRING                 COMMENT 'Número do ressarcimento. Nulo quando vazio ou 0',
   url_documento         STRING                 COMMENT 'PDF do documento no site da Câmara',
   seq                   INT           NOT NULL COMMENT 'Desempate para lançamentos com a mesma chave natural. Quase sempre 1',
+  dq_alertas            ARRAY<STRING> NOT NULL COMMENT 'Regras de qualidade (do tipo MARCA) que a linha viola. Vazio = nenhuma. Ver seção 4.1 do notebook',
   _hash_atributos       STRING        NOT NULL COMMENT 'SHA-256 dos atributos que a Câmara corrige depois (glosa, líquido, lote, ressarcimento, url, fornecedor). Decide se o MERGE atualiza',
   _extraido_em          TIMESTAMP     NOT NULL COMMENT 'Quando a extração que trouxe esta versão rodou (UTC). É a VERSÃO do MERGE',
   _arquivo_origem       STRING        NOT NULL COMMENT 'Arquivo da landing de onde esta versão veio',
@@ -185,17 +186,12 @@ ATRIBUTOS = ["tipo_documento", "fornecedor", "valor_glosa", "valor_liquido_api",
 hash_atributos = F.sha2(F.to_json(F.struct(*ATRIBUTOS)), 256)
 mesma_chave = Window.partitionBy(*CHAVE).orderBy(hash_atributos)
 
-origem = (despesas
+candidatas = (despesas
     .withColumn("_hash_atributos", hash_atributos)
     .withColumn("seq", F.row_number().over(mesma_chave))
-    .withColumn("id_despesa", F.sha2(F.to_json(F.struct(*CHAVE, "seq")), 256))
-    .withColumn("_atualizado_na_silver", F.current_timestamp())
-    .select(*COLUNAS))                       # mesmos nomes e ordem do contrato, ou erro aqui
+    .withColumn("id_despesa", F.sha2(F.to_json(F.struct(*CHAVE, "seq")), 256)))
 # Sem .cache(): o serverless não suporta. A origem é determinística, então recalcular dá o mesmo resultado.
-
-n_origem = origem.count()
-assert origem.select("id_despesa").distinct().count() == n_origem, "id_despesa repetido na origem: o MERGE falharia"
-print(f"{n_origem:,} lançamentos, {n_origem:,} id_despesa distintos".replace(",", "."))
+# Chave sem nulo e sem repetição é a regra 1 de qualidade (seção 4.1).
 
 # COMMAND ----------
 
@@ -213,7 +209,7 @@ print(f"{n_origem:,} lançamentos, {n_origem:,} id_despesa distintos".replace(",
 
 # COMMAND ----------
 
-escopo = origem.agg(
+escopo = candidatas.agg(
     F.count("*").alias("total"),
     F.count_if("estorno").alias("estorno"),
     F.count_if((F.col("valor_documento") >= 0) & (F.col("valor_liquido_api") < 0)).alias("sinal"),
@@ -242,6 +238,107 @@ decisoes = [
     ("glosa não informada (auxílio-moradia)",                  escopo.sem_glosa,    "ficam, com valor_glosa nula: zero seria inventar o dado"),
 ]
 display(spark.createDataFrame(decisoes, "decisao string, linhas long, o_que_a_silver_faz string"))
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 4.1 · Data quality: regras escritas a partir do dado
+# MAGIC
+# MAGIC Cada regra mostra **quantas linhas a violam** e tem uma decisão escrita:
+# MAGIC - **FALHA**: o Job para antes do `MERGE`. Para o que, se acontecer, quer dizer que o pipeline está errado
+# MAGIC   (chave quebrada, conversão errada), e não que a Câmara publicou algo estranho.
+# MAGIC - **MARCA**: a linha entra na Silver com o nome da regra em `dq_alertas`. Para o que é estranho mas pode ser
+# MAGIC   verdade: apagar decidiria por todo mundo que vem depois. A Gold escolhe se usa ou não.
+# MAGIC - **SAI**: nenhuma regra tirou linha da Silver. Toda linha estranha que achamos era um lançamento que a Câmara
+# MAGIC   de fato publicou, e a Silver é o registro do que foi publicado.
+# MAGIC
+# MAGIC **O que o dado mostrou antes de escrever cada regra** (jan-mar/2025, 54.573 lançamentos):
+# MAGIC
+# MAGIC | Regra | O que olhamos no dado | Decisão |
+# MAGIC |---|---|---|
+# MAGIC | `chave_nula_ou_repetida` | a API não tem id; a chave é nossa (seção 3). Se repetir, o `MERGE` falha ou duplica | FALHA |
+# MAGIC | `deputado_sem_cadastro` | toda despesa vem de um deputado da lista da legislatura: órfão = bug na extração | FALHA |
+# MAGIC | `liquido_maior_que_documento` | 0 linhas: o reembolso nunca passa do documento. Se passar, a conversão de valor quebrou | FALHA |
+# MAGIC | `data_no_futuro` | 0 linhas: a data mais nova é 2025-06-26, antes da extração. Documento do futuro = data errada | FALHA |
+# MAGIC | `valor_fora_da_faixa` | menor valor −3.912,52 (estorno de passagem), maior 70.000,00 (fretamento de aeronave, real). Faixa = cerca de 2× os extremos: −10 mil a 150 mil, e nunca zero | MARCA |
+# MAGIC | `data_longe_da_competencia` | a data do papel vai de 349 dias **antes** a 89 dias **depois** do mês da cota. Depois do mês é normal (fatura do mês seguinte); mais de 90 dias de distância, para qualquer lado, é suspeito | MARCA |
+# MAGIC | `cnpj_cpf_invalido` | 2.908 linhas com 4 "CNPJs" como `00000000000006`, que não passam no dígito verificador | MARCA |
+# MAGIC | `liquido_diferente_de_documento_menos_glosa` | 24 linhas em que o reembolso não é documento − glosa (a API divide o documento em duas linhas) | MARCA |
+# MAGIC
+# MAGIC **Regras que parecem óbvias e o dado derrubou** (a "profundidade negativa" deste projeto):
+# MAGIC - *"o gasto do deputado no mês não passa da cota mensal"*: 242 meses de deputado passam. Não é erro: o saldo da
+# MAGIC   cota não usado **acumula** ao longo do ano. A regra jogaria fora gasto real.
+# MAGIC - *"a data do documento está no mês da despesa"*: 4.189 lançamentos não estão. É normal: `ano`/`mes` é a
+# MAGIC   competência da cota, a data é a do papel. Por isso a regra acima só olha distância **acima de 90 dias**.
+
+# COMMAND ----------
+
+inicio_mes = F.make_date("ano", "mes", F.lit(1))
+cadastro = (spark.table(f"{CATALOGO}.silver.deputados")
+                 .select("id_deputado").distinct().withColumn("_tem_cadastro", F.lit(True)))
+
+# CNPJ (14 dígitos) e CPF (11): confere os dois dígitos verificadores
+CNPJ_CPF_VALIDO = """
+CASE
+  WHEN cnpj_cpf_fornecedor IS NULL THEN false
+  WHEN length(cnpj_cpf_fornecedor) = 14 THEN
+       pmod(11 - pmod(aggregate(sequence(0, 11), 0, (a, i) -> a + _dig[i] * array(5,4,3,2,9,8,7,6,5,4,3,2)[i]), 11), 11) % 10 = _dig[12]
+   AND pmod(11 - pmod(aggregate(sequence(0, 12), 0, (a, i) -> a + _dig[i] * array(6,5,4,3,2,9,8,7,6,5,4,3,2)[i]), 11), 11) % 10 = _dig[13]
+  WHEN length(cnpj_cpf_fornecedor) = 11 THEN
+       pmod(aggregate(sequence(0, 8), 0, (a, i) -> a + _dig[i] * (10 - i)) * 10, 11) % 10 = _dig[9]
+   AND pmod(aggregate(sequence(0, 9), 0, (a, i) -> a + _dig[i] * (11 - i)) * 10, 11) % 10 = _dig[10]
+  ELSE false
+END"""
+
+dq = (candidatas
+    .withColumn("_repeticoes", F.count("*").over(Window.partitionBy("id_despesa")))
+    .withColumn("_dig", F.expr("transform(slice(split(cnpj_cpf_fornecedor, ''), 1, length(cnpj_cpf_fornecedor)), x -> cast(x AS int))"))
+    .join(cadastro, "id_deputado", "left"))
+
+# (nome, decisão, expressão que é VERDADEIRA quando a linha VIOLA a regra)
+REGRAS = [
+    ("chave_nula_ou_repetida",      "FALHA", F.col("id_despesa").isNull() | (F.col("_repeticoes") > 1)),
+    ("deputado_sem_cadastro",       "FALHA", F.col("_tem_cadastro").isNull()),
+    ("liquido_maior_que_documento", "FALHA", F.abs("valor_liquido") > F.abs("valor_documento")),
+    ("data_no_futuro",              "FALHA", F.col("data_documento") > F.to_date("_extraido_em")),
+    ("valor_fora_da_faixa",         "MARCA", (F.col("valor_documento") == 0)
+                                             | ~F.col("valor_documento").between(-10000, 150000)),
+    ("data_longe_da_competencia",   "MARCA", (F.col("data_documento") < F.date_sub(inicio_mes, 90))
+                                             | (F.col("data_documento") > F.date_add(F.last_day(inicio_mes), 90))),
+    ("cnpj_cpf_invalido",           "MARCA", ~F.expr(CNPJ_CPF_VALIDO)),
+    ("liquido_diferente_de_documento_menos_glosa", "MARCA",
+        F.abs(F.abs("valor_liquido") - (F.abs("valor_documento") - F.coalesce("valor_glosa", F.lit(0)))) > 0.005),
+]
+viola = {nome: F.coalesce(expr, F.lit(False)) for nome, _, expr in REGRAS}   # campo nulo não viola: quem trata nulo é o contrato
+
+contagem = dq.agg(*[F.count_if(viola[nome]).alias(nome) for nome, _, _ in REGRAS]).first()
+total = candidatas.count()
+resultado = [(nome, decisao, contagem[nome], round(100 * contagem[nome] / total, 3)) for nome, decisao, _ in REGRAS]
+display(spark.createDataFrame(resultado, "regra string, decisao string, linhas_que_violam long, pct double"))
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC As regras **FALHA** param o Job aqui, **antes** do `MERGE`: dado quebrado não chega à Silver. As **MARCA** viram
+# MAGIC a coluna `dq_alertas`. Exemplos de cada regra marcada:
+
+# COMMAND ----------
+
+falhas = [(nome, n) for nome, decisao, n, _ in resultado if decisao == "FALHA" and n > 0]
+assert not falhas, f"regras de qualidade do tipo FALHA violadas: {falhas}"
+
+marcas = [nome for nome, decisao, _ in REGRAS if decisao == "MARCA"]
+origem = (dq
+    .withColumn("dq_alertas", F.array_compact(F.array(*[F.when(viola[n], F.lit(n)) for n in marcas])))
+    .withColumn("_atualizado_na_silver", F.current_timestamp())
+    .select(*COLUNAS))                       # mesmos nomes e ordem do contrato, ou erro aqui
+
+display(origem.where(F.size("dq_alertas") > 0)
+              .withColumn("alerta", F.explode("dq_alertas"))
+              .withColumn("_n", F.row_number().over(Window.partitionBy("alerta").orderBy("id_despesa")))
+              .where("_n <= 3")
+              .select("alerta", "tipo_despesa", "fornecedor", "cnpj_cpf_fornecedor", "ano", "mes",
+                      "data_documento", "valor_documento", "valor_glosa", "valor_liquido"))
 
 # COMMAND ----------
 
@@ -336,4 +433,17 @@ assert conferencia.filter("NOT bate").count() == 0, "Silver e Bronze não batem"
 display(spark.sql(f"""
     SELECT tipo_despesa, count(*) AS lancamentos, sum(valor_liquido) AS valor_liquido
     FROM {SILVER} GROUP BY ALL ORDER BY valor_liquido DESC
+"""))
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC As marcas de qualidade, como ficaram na Silver: a Gold decide se filtra por `dq_alertas`.
+
+# COMMAND ----------
+
+display(spark.sql(f"""
+    SELECT coalesce(alerta, '(nenhum)') AS alerta, count(*) AS lancamentos, sum(valor_liquido) AS valor_liquido
+    FROM {SILVER} LATERAL VIEW OUTER explode(dq_alertas) e AS alerta
+    GROUP BY ALL ORDER BY lancamentos DESC
 """))
