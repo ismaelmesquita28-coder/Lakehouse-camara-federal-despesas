@@ -337,3 +337,11 @@ técnico: mudar o nome do bundle muda a pasta de deploy no workspace e criaria u
 
 O histórico tem um commit por etapa do projeto (estrutura, landing, Bronze, Silver, qualidade, Gold). Para
 atualizar o workspace com o que foi enviado ao GitHub, use Pull no Git folder.
+
+## 13. 👤 Autor
+
+| | |
+|---|---|
+| Desenvolvedor | Ismael Mesquita |
+| GitHub | [ismaelmesquita28-coder](https://github.com/ismaelmesquita28-coder) |
+| Trilha | Desafio Engenheiro de Dados Pleno (API, Databricks, Medalhão, Unity Catalog, Delta Lake, Bundle) |
