@@ -40,27 +40,65 @@ em erro 429, 5xx ou de rede; o total de cada chamada (`X-Total-Count`) é salvo 
 
 ## Desenho das camadas
 
+```mermaid
+flowchart TB
+    subgraph API["API da Câmara"]
+        A1["/deputados"]
+        A2["/deputados/{id}/despesas"]
+        A3["/deputados/{id}/historico"]
+    end
+
+    subgraph LAND["Landing: volume bronze.landing"]
+        L1["deputados/legislatura=57/*.json"]
+        L2["despesas/ano=/mes=/*.json"]
+        L3["historico/legislatura=57/*.json"]
+    end
+
+    subgraph BRZ["Bronze: o JSON como veio + total da API"]
+        B1[("deputados_raw")]
+        B2[("despesas_raw")]
+        B3[("historico_raw")]
+    end
+
+    subgraph SLV["Silver: tipada, com contrato e qualidade"]
+        S1[("deputados")]
+        S2[("despesas")]
+        S3[("filiacao_partidaria")]
+    end
+
+    subgraph GLD["Gold: respostas"]
+        G1[("gasto_por_tipo_mes")]
+        G2[("maiores_fornecedores")]
+        G3[("gasto_por_uf_mes")]
+        G4[("gasto_por_partido_mes")]
+    end
+
+    D["Dashboard<br/>Cota parlamentar (CEAP)"]
+
+    A1 -- "01_bronze.py extrai" --> L1
+    A2 -- "01_bronze.py extrai" --> L2
+    A3 -- "01_bronze.py extrai" --> L3
+    L1 -- "Auto Loader" --> B1
+    L2 -- "Auto Loader" --> B2
+    L3 -- "Auto Loader" --> B3
+    B1 -- "MERGE" --> S1
+    B2 -- "MERGE" --> S2
+    B3 -- "MERGE" --> S3
+    S1 -. "qualidade: deputado existe" .-> S2
+    S1 -. "qualidade: deputado tem período" .-> S3
+    S2 --> G1 & G2 & G3 & G4
+    S1 -- "UF" --> G3
+    S3 -- "partido na data" --> G4
+    G1 & G2 & G3 & G4 --> D
 ```
-API da Câmara
-   │  01_bronze.py (extrai)        um arquivo JSON por extração, nunca sobrescrito
-   ▼
-landing  /Volumes/<catalogo>/bronze/landing/
-           deputados/legislatura=57/20251211T120000Z.json
-           despesas/ano=2025/mes=03/20251211T120000Z.json
-           historico/legislatura=57/20251211T120000Z.json
-   │  01_bronze.py (Auto Loader, availableNow, um checkpoint por tópico)
-   ▼
-Bronze   bronze.deputados_raw, bronze.despesas_raw, bronze.historico_raw     o JSON como veio + total da API
-   │  02_silver_*.py (MERGE por chave com versão)
-   ▼
-Silver   silver.deputados, silver.despesas, silver.filiacao_partidaria     tipado, com contrato e qualidade
-   │  03_gold.py (CREATE OR REPLACE)
-   ▼
-Gold     gold.gasto_por_tipo_mes, gold.maiores_fornecedores, gold.gasto_por_uf_mes, gold.gasto_por_partido_mes
-   │
-   ▼
-Dashboard  dashboards/cota_parlamentar.lvdash.json
-```
+
+| Etapa | Como |
+|---|---|
+| API para landing | `01_bronze.py` extrai e grava um arquivo JSON por extração, nunca sobrescrito |
+| Landing para Bronze | Auto Loader com `availableNow` e um checkpoint por tópico |
+| Bronze para Silver | `02_silver_*.py`: `MERGE` por chave com versão |
+| Silver para Gold | `03_gold.py`: `CREATE OR REPLACE`, conferida contra a Silver |
+| Gold para dashboard | `dashboards/cota_parlamentar.lvdash.json`, publicado pelo bundle |
 
 | Camada | Notebook | Garante |
 |---|---|---|
@@ -131,12 +169,16 @@ usa a mais nova de cada mês. Um mês leva cerca de 2 minutos (uma chamada por d
 
 ## Job (`resources/lakehouse_camara_federal_despesas.job.yml`)
 
-```
-setup
- ├─ bronze_deputados ── silver_deputados
- ├─ bronze_despesas ─── silver_despesas    (espera também silver_deputados)
- └─ bronze_historico ── silver_filiacao    (espera também silver_deputados)
-gold                                       (espera as três Silver)
+```mermaid
+flowchart LR
+    setup --> bronze_deputados --> silver_deputados
+    setup --> bronze_despesas --> silver_despesas
+    setup --> bronze_historico --> silver_filiacao
+    silver_deputados --> silver_despesas
+    silver_deputados --> silver_filiacao
+    silver_deputados --> gold
+    silver_despesas --> gold
+    silver_filiacao --> gold
 ```
 
 | Onde | Parâmetro | Para quê |
