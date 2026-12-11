@@ -1,0 +1,2241 @@
+{
+ "catalogo": "camara",
+ "gerado_em": "2026-12-11",
+ "resumo": {
+  "valor": 264147764.85,
+  "lancamentos": 235725,
+  "fornecedores": 22218,
+  "deputados": 562,
+  "ano": 2025
+ },
+ "mes": [
+  {
+   "ano": 2025,
+   "mes": 1,
+   "valor": 17901508.94,
+   "lancamentos": 13948,
+   "deputados": 519,
+   "por_deputado": 34492.31,
+   "nome": "janeiro de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 2,
+   "valor": 21640116.52,
+   "lancamentos": 20398,
+   "deputados": 524,
+   "por_deputado": 41297.93,
+   "nome": "fevereiro de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 3,
+   "valor": 21590719.69,
+   "lancamentos": 20227,
+   "deputados": 518,
+   "por_deputado": 41680.93,
+   "nome": "março de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 4,
+   "valor": 22476574.32,
+   "lancamentos": 21664,
+   "deputados": 516,
+   "por_deputado": 43559.25,
+   "nome": "abril de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 5,
+   "valor": 22280462.0,
+   "lancamentos": 21474,
+   "deputados": 513,
+   "por_deputado": 43431.7,
+   "nome": "maio de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 6,
+   "valor": 21919813.48,
+   "lancamentos": 19608,
+   "deputados": 514,
+   "por_deputado": 42645.55,
+   "nome": "junho de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 7,
+   "valor": 23141598.95,
+   "lancamentos": 20377,
+   "deputados": 514,
+   "por_deputado": 45022.57,
+   "nome": "julho de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 8,
+   "valor": 22686181.74,
+   "lancamentos": 21554,
+   "deputados": 517,
+   "por_deputado": 43880.43,
+   "nome": "agosto de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 9,
+   "valor": 22544514.23,
+   "lancamentos": 21346,
+   "deputados": 512,
+   "por_deputado": 44032.25,
+   "nome": "setembro de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 10,
+   "valor": 23757687.27,
+   "lancamentos": 21935,
+   "deputados": 513,
+   "por_deputado": 46311.28,
+   "nome": "outubro de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 11,
+   "valor": 22252409.8,
+   "lancamentos": 18183,
+   "deputados": 523,
+   "por_deputado": 42547.63,
+   "nome": "novembro de 2025"
+  },
+  {
+   "ano": 2025,
+   "mes": 12,
+   "valor": 21956177.91,
+   "lancamentos": 15011,
+   "deputados": 517,
+   "por_deputado": 42468.43,
+   "nome": "dezembro de 2025"
+  }
+ ],
+ "deputados_mes": [
+  {
+   "ano": 2025,
+   "mes": 1,
+   "deputados": 519
+  },
+  {
+   "ano": 2025,
+   "mes": 2,
+   "deputados": 524
+  },
+  {
+   "ano": 2025,
+   "mes": 3,
+   "deputados": 518
+  },
+  {
+   "ano": 2025,
+   "mes": 4,
+   "deputados": 516
+  },
+  {
+   "ano": 2025,
+   "mes": 5,
+   "deputados": 513
+  },
+  {
+   "ano": 2025,
+   "mes": 6,
+   "deputados": 514
+  },
+  {
+   "ano": 2025,
+   "mes": 7,
+   "deputados": 514
+  },
+  {
+   "ano": 2025,
+   "mes": 8,
+   "deputados": 517
+  },
+  {
+   "ano": 2025,
+   "mes": 9,
+   "deputados": 512
+  },
+  {
+   "ano": 2025,
+   "mes": 10,
+   "deputados": 513
+  },
+  {
+   "ano": 2025,
+   "mes": 11,
+   "deputados": 523
+  },
+  {
+   "ano": 2025,
+   "mes": 12,
+   "deputados": 517
+  }
+ ],
+ "tipo": [
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 101871227.1,
+   "lancamentos": 18246
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "valor": 48297619.89,
+   "lancamentos": 64683
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 41793438.9,
+   "lancamentos": 7113
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "valor": 33381437.98,
+   "lancamentos": 20181
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "valor": 22393005.21,
+   "lancamentos": 71158
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "valor": 3889204.47,
+   "lancamentos": 8136
+  },
+  {
+   "tipo": "TELEFONIA",
+   "valor": 2881422.37,
+   "lancamentos": 13201
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "valor": 2126395.0,
+   "lancamentos": 89
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "valor": 1811993.18,
+   "lancamentos": 834
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "valor": 1336182.02,
+   "lancamentos": 491
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "valor": 1155388.95,
+   "lancamentos": 19878
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "valor": 1135592.21,
+   "lancamentos": 327
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "valor": 724315.74,
+   "lancamentos": 556
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "valor": 684239.49,
+   "lancamentos": 9469
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "valor": 235868.0,
+   "lancamentos": 44
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "valor": 158318.5,
+   "lancamentos": 859
+  },
+  {
+   "tipo": "SERVIÇOS POSTAIS",
+   "valor": 95979.15,
+   "lancamentos": 167
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "valor": 80207.95,
+   "lancamentos": 266
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - MISSÃO OFICIAL",
+   "valor": 61932.76,
+   "lancamentos": 1
+  },
+  {
+   "tipo": "PARTICIPAÇÃO EM CURSO, PALESTRA OU EVENTO SIMILAR",
+   "valor": 30376.69,
+   "lancamentos": 8
+  },
+  {
+   "tipo": "AQUISIÇÃO DE TOKENS E CERTIFICADOS DIGITAIS",
+   "valor": 3619.29,
+   "lancamentos": 18
+  }
+ ],
+ "tipo_mes": [
+  {
+   "tipo": "AQUISIÇÃO DE TOKENS E CERTIFICADOS DIGITAIS",
+   "mes": 2,
+   "valor": 170.0
+  },
+  {
+   "tipo": "AQUISIÇÃO DE TOKENS E CERTIFICADOS DIGITAIS",
+   "mes": 3,
+   "valor": 165.0
+  },
+  {
+   "tipo": "AQUISIÇÃO DE TOKENS E CERTIFICADOS DIGITAIS",
+   "mes": 4,
+   "valor": 809.68
+  },
+  {
+   "tipo": "AQUISIÇÃO DE TOKENS E CERTIFICADOS DIGITAIS",
+   "mes": 5,
+   "valor": 871.0
+  },
+  {
+   "tipo": "AQUISIÇÃO DE TOKENS E CERTIFICADOS DIGITAIS",
+   "mes": 6,
+   "valor": 97.0
+  },
+  {
+   "tipo": "AQUISIÇÃO DE TOKENS E CERTIFICADOS DIGITAIS",
+   "mes": 7,
+   "valor": 112.0
+  },
+  {
+   "tipo": "AQUISIÇÃO DE TOKENS E CERTIFICADOS DIGITAIS",
+   "mes": 8,
+   "valor": 1130.61
+  },
+  {
+   "tipo": "AQUISIÇÃO DE TOKENS E CERTIFICADOS DIGITAIS",
+   "mes": 12,
+   "valor": 264.0
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 1,
+   "valor": 9405.39
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 2,
+   "valor": 15618.68
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 3,
+   "valor": 9997.03
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 4,
+   "valor": 3112.55
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 5,
+   "valor": 2298.46
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 6,
+   "valor": 6371.6
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 7,
+   "valor": 7023.28
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 8,
+   "valor": 7880.79
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 9,
+   "valor": 4842.68
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 10,
+   "valor": 6970.57
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 11,
+   "valor": 4603.13
+  },
+  {
+   "tipo": "ASSINATURA DE PUBLICAÇÕES",
+   "mes": 12,
+   "valor": 2083.79
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 1,
+   "valor": 1397464.13
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 2,
+   "valor": 1856494.12
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 3,
+   "valor": 1929059.93
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 4,
+   "valor": 1959390.46
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 5,
+   "valor": 1995587.78
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 6,
+   "valor": 1982116.99
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 7,
+   "valor": 1949114.6
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 8,
+   "valor": 1993470.53
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 9,
+   "valor": 2049472.66
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 10,
+   "valor": 2038107.04
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 11,
+   "valor": 1806078.19
+  },
+  {
+   "tipo": "COMBUSTÍVEIS E LUBRIFICANTES",
+   "mes": 12,
+   "valor": 1436648.78
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 1,
+   "valor": 134449.38
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 2,
+   "valor": 156216.89
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 3,
+   "valor": 170543.89
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 4,
+   "valor": 167293.83
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 5,
+   "valor": 156146.24
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 6,
+   "valor": 156774.29
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 7,
+   "valor": 157879.53
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 8,
+   "valor": 157896.38
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 9,
+   "valor": 151843.16
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 10,
+   "valor": 148941.89
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 11,
+   "valor": 146209.5
+  },
+  {
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "mes": 12,
+   "valor": 107798.2
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 1,
+   "valor": 7041837.23
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 2,
+   "valor": 7796575.16
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 3,
+   "valor": 7952851.41
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 4,
+   "valor": 8084939.07
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 5,
+   "valor": 8357888.67
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 6,
+   "valor": 8342381.05
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 7,
+   "valor": 8719958.09
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 8,
+   "valor": 8256420.14
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 9,
+   "valor": 8536334.64
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 10,
+   "valor": 8954378.15
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 11,
+   "valor": 8826630.06
+  },
+  {
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "mes": 12,
+   "valor": 11001033.43
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 1,
+   "valor": 27504.3
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 2,
+   "valor": 60441.32
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 3,
+   "valor": 64250.04
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 4,
+   "valor": 63907.05
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 5,
+   "valor": 65856.24
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 6,
+   "valor": 56926.67
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 7,
+   "valor": 53726.07
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 8,
+   "valor": 72017.16
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 9,
+   "valor": 63758.63
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 10,
+   "valor": 68180.0
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 11,
+   "valor": 49760.6
+  },
+  {
+   "tipo": "FORNECIMENTO DE ALIMENTAÇÃO DO PARLAMENTAR",
+   "mes": 12,
+   "valor": 37911.41
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 1,
+   "valor": 155485.31
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 2,
+   "valor": 255224.6
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 3,
+   "valor": 341350.96
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 4,
+   "valor": 278944.58
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 5,
+   "valor": 355287.29
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 6,
+   "valor": 379375.35
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 7,
+   "valor": 422041.85
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 8,
+   "valor": 335432.81
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 9,
+   "valor": 366874.51
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 10,
+   "valor": 378227.45
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 11,
+   "valor": 434582.48
+  },
+  {
+   "tipo": "HOSPEDAGEM ,EXCETO DO PARLAMENTAR NO DISTRITO FEDERAL",
+   "mes": 12,
+   "valor": 186377.28
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 1,
+   "valor": 159900.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 2,
+   "valor": 122400.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 3,
+   "valor": 238000.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 4,
+   "valor": 226975.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 5,
+   "valor": 229500.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 6,
+   "valor": 236050.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 7,
+   "valor": 168400.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 8,
+   "valor": 179450.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 9,
+   "valor": 112660.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 10,
+   "valor": 115300.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 11,
+   "valor": 188800.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE AERONAVES",
+   "mes": 12,
+   "valor": 148960.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 1,
+   "valor": 27900.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 2,
+   "valor": 22068.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 3,
+   "valor": 21900.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 4,
+   "valor": 21900.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 5,
+   "valor": 14700.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 6,
+   "valor": 21900.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 7,
+   "valor": 15900.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 8,
+   "valor": 21900.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 9,
+   "valor": 22900.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 10,
+   "valor": 22900.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 11,
+   "valor": 16900.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE EMBARCAÇÕES",
+   "mes": 12,
+   "valor": 5000.0
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 1,
+   "valor": 3367809.65
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 2,
+   "valor": 3564522.04
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 3,
+   "valor": 3526037.1
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 4,
+   "valor": 3507642.66
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 5,
+   "valor": 3589223.39
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 6,
+   "valor": 3680019.82
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 7,
+   "valor": 3641654.99
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 8,
+   "valor": 3572062.52
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 9,
+   "valor": 3625399.67
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 10,
+   "valor": 3579305.92
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 11,
+   "valor": 3438295.75
+  },
+  {
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "mes": 12,
+   "valor": 2701465.39
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 1,
+   "valor": 2735834.32
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 2,
+   "valor": 2850597.53
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 3,
+   "valor": 2856027.72
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 4,
+   "valor": 2843573.94
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 5,
+   "valor": 2875766.54
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 6,
+   "valor": 2868493.82
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 7,
+   "valor": 2887044.05
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 8,
+   "valor": 2894458.06
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 9,
+   "valor": 2876726.67
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 10,
+   "valor": 2832151.56
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 11,
+   "valor": 2626813.22
+  },
+  {
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "mes": 12,
+   "valor": 2233950.55
+  },
+  {
+   "tipo": "PARTICIPAÇÃO EM CURSO, PALESTRA OU EVENTO SIMILAR",
+   "mes": 1,
+   "valor": 7445.0
+  },
+  {
+   "tipo": "PARTICIPAÇÃO EM CURSO, PALESTRA OU EVENTO SIMILAR",
+   "mes": 4,
+   "valor": 3200.0
+  },
+  {
+   "tipo": "PARTICIPAÇÃO EM CURSO, PALESTRA OU EVENTO SIMILAR",
+   "mes": 5,
+   "valor": 3000.0
+  },
+  {
+   "tipo": "PARTICIPAÇÃO EM CURSO, PALESTRA OU EVENTO SIMILAR",
+   "mes": 6,
+   "valor": 9145.61
+  },
+  {
+   "tipo": "PARTICIPAÇÃO EM CURSO, PALESTRA OU EVENTO SIMILAR",
+   "mes": 8,
+   "valor": 597.0
+  },
+  {
+   "tipo": "PARTICIPAÇÃO EM CURSO, PALESTRA OU EVENTO SIMILAR",
+   "mes": 10,
+   "valor": 6989.08
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - MISSÃO OFICIAL",
+   "mes": 5,
+   "valor": 61932.76
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 1,
+   "valor": 26142.18
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 2,
+   "valor": 53736.52
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 3,
+   "valor": 130258.93
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 4,
+   "valor": 71315.5
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 5,
+   "valor": 99906.1
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 6,
+   "valor": 103637.94
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 7,
+   "valor": 96549.45
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 8,
+   "valor": 107141.65
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 9,
+   "valor": 112866.8
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 10,
+   "valor": 158945.09
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 11,
+   "valor": 116164.9
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - REEMBOLSO",
+   "mes": 12,
+   "valor": 58927.15
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 1,
+   "valor": 14524.98
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 2,
+   "valor": 95657.52
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 3,
+   "valor": 24781.06
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 4,
+   "valor": 71047.53
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 5,
+   "valor": 109155.93
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 6,
+   "valor": 29724.84
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 7,
+   "valor": 59599.79
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 8,
+   "valor": 82511.63
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 9,
+   "valor": 86324.37
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 10,
+   "valor": 60798.59
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 11,
+   "valor": 49511.96
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - RPA",
+   "mes": 12,
+   "valor": 40677.54
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 1,
+   "valor": 2360330.21
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 2,
+   "valor": 4311804.04
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 3,
+   "valor": 3858833.57
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 4,
+   "valor": 4690389.06
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 5,
+   "valor": 3875098.77
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 6,
+   "valor": 3574140.82
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 7,
+   "valor": 4476303.95
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 8,
+   "valor": 4479209.45
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 9,
+   "valor": 4033117.88
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 10,
+   "valor": 4904942.75
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 11,
+   "valor": 4096193.68
+  },
+  {
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "mes": 12,
+   "valor": 3637255.71
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 1,
+   "valor": 9055.92
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 2,
+   "valor": 11882.64
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 3,
+   "valor": 13432.02
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 4,
+   "valor": 12921.51
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 5,
+   "valor": 14615.7
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 6,
+   "valor": 16923.71
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 7,
+   "valor": 16699.5
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 8,
+   "valor": 10526.29
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 9,
+   "valor": 15998.08
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 10,
+   "valor": 12521.47
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 11,
+   "valor": 12025.63
+  },
+  {
+   "tipo": "PASSAGENS TERRESTRES, MARÍTIMAS OU FLUVIAIS",
+   "mes": 12,
+   "valor": 11716.03
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 1,
+   "valor": 129827.86
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 2,
+   "valor": 124049.01
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 3,
+   "valor": 108157.23
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 4,
+   "valor": 113936.0
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 5,
+   "valor": 113339.46
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 6,
+   "valor": 107452.7
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 7,
+   "valor": 105389.56
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 8,
+   "valor": 122431.49
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 9,
+   "valor": 113515.27
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 10,
+   "valor": 110589.08
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 11,
+   "valor": 98028.28
+  },
+  {
+   "tipo": "SERVIÇO DE SEGURANÇA PRESTADO POR EMPRESA ESPECIALIZADA",
+   "mes": 12,
+   "valor": 89466.08
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 1,
+   "valor": 56064.03
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 2,
+   "valor": 94664.47
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 3,
+   "valor": 98862.1
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 4,
+   "valor": 106932.0
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 5,
+   "valor": 111299.31
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 6,
+   "valor": 96699.56
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 7,
+   "valor": 94155.58
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 8,
+   "valor": 109373.81
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 9,
+   "valor": 110700.73
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 10,
+   "valor": 105956.31
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 11,
+   "valor": 100504.39
+  },
+  {
+   "tipo": "SERVIÇO DE TÁXI, PEDÁGIO E ESTACIONAMENTO",
+   "mes": 12,
+   "valor": 70176.66
+  },
+  {
+   "tipo": "SERVIÇOS POSTAIS",
+   "mes": 6,
+   "valor": 1594.15
+  },
+  {
+   "tipo": "SERVIÇOS POSTAIS",
+   "mes": 7,
+   "valor": 15032.22
+  },
+  {
+   "tipo": "SERVIÇOS POSTAIS",
+   "mes": 8,
+   "valor": 23261.59
+  },
+  {
+   "tipo": "SERVIÇOS POSTAIS",
+   "mes": 9,
+   "valor": 16435.86
+  },
+  {
+   "tipo": "SERVIÇOS POSTAIS",
+   "mes": 10,
+   "valor": 8712.12
+  },
+  {
+   "tipo": "SERVIÇOS POSTAIS",
+   "mes": 11,
+   "valor": 13693.37
+  },
+  {
+   "tipo": "SERVIÇOS POSTAIS",
+   "mes": 12,
+   "valor": 17249.84
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 1,
+   "valor": 240529.05
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 2,
+   "valor": 247993.98
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 3,
+   "valor": 246211.7
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 4,
+   "valor": 248343.9
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 5,
+   "valor": 248988.36
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 6,
+   "valor": 249987.56
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 7,
+   "valor": 255014.44
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 8,
+   "valor": 259009.83
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 9,
+   "valor": 244742.62
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 10,
+   "valor": 243770.2
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 11,
+   "valor": 227614.66
+  },
+  {
+   "tipo": "TELEFONIA",
+   "mes": 12,
+   "valor": 169216.07
+  }
+ ],
+ "fornecedores": [
+  {
+   "posicao": 1,
+   "fornecedor": "TAM",
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "valor": 31137163.19,
+   "pct": 11.849,
+   "lancamentos": 46157,
+   "deputados": 526
+  },
+  {
+   "posicao": 2,
+   "fornecedor": "GOL",
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "valor": 11028643.49,
+   "pct": 4.197,
+   "lancamentos": 10946,
+   "deputados": 499
+  },
+  {
+   "posicao": 3,
+   "fornecedor": "AZUL",
+   "tipo": "PASSAGEM AÉREA - SIGEPA",
+   "valor": 7455838.04,
+   "pct": 2.837,
+   "lancamentos": 8368,
+   "deputados": 413
+  },
+  {
+   "posicao": 4,
+   "fornecedor": "Facebook Serviços Online do Brasil Ltda.",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 3251951.74,
+   "pct": 1.238,
+   "lancamentos": 888,
+   "deputados": 143
+  },
+  {
+   "posicao": 5,
+   "fornecedor": "PANTANAL VEÍCULOS LTDA",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 3158514.77,
+   "pct": 1.202,
+   "lancamentos": 717,
+   "deputados": 75
+  },
+  {
+   "posicao": 6,
+   "fornecedor": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "tipo": "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA",
+   "valor": 1873925.94,
+   "pct": 0.713,
+   "lancamentos": 835,
+   "deputados": 85
+  },
+  {
+   "posicao": 7,
+   "fornecedor": "NOVACAR LOCADORA DE VEICULOS LTDA",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 1554886.97,
+   "pct": 0.592,
+   "lancamentos": 274,
+   "deputados": 26
+  },
+  {
+   "posicao": 8,
+   "fornecedor": "HPE AUTOMOTORES DO BRASIL LTDA",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 1447612.24,
+   "pct": 0.551,
+   "lancamentos": 165,
+   "deputados": 15
+  },
+  {
+   "posicao": 9,
+   "fornecedor": "TELEFÔNICA BRASIL S/A - VIVO",
+   "tipo": "TELEFONIA",
+   "valor": 1423487.48,
+   "pct": 0.542,
+   "lancamentos": 2903,
+   "deputados": 230
+  },
+  {
+   "posicao": 10,
+   "fornecedor": "SUPREMA MOBILIDADE LTDA",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 1419538.37,
+   "pct": 0.54,
+   "lancamentos": 253,
+   "deputados": 24
+  },
+  {
+   "posicao": 11,
+   "fornecedor": "VIA LOCADORA DE AUTOMOVEIS LTDA",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 1020118.19,
+   "pct": 0.388,
+   "lancamentos": 191,
+   "deputados": 15
+  },
+  {
+   "posicao": 12,
+   "fornecedor": "PONTA LOCAÇÃO DE VEÍCULOS LTDA",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 809978.0,
+   "pct": 0.308,
+   "lancamentos": 129,
+   "deputados": 8
+  },
+  {
+   "posicao": 13,
+   "fornecedor": "ELDORADO COMUNICACAO E JORNALISMO LTDA",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 772728.57,
+   "pct": 0.294,
+   "lancamentos": 145,
+   "deputados": 24
+  },
+  {
+   "posicao": 14,
+   "fornecedor": "WORKING ASSOCIAÇÃO DE INTEGRAÇÃO PROFISSIONAL",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 759030.0,
+   "pct": 0.289,
+   "lancamentos": 64,
+   "deputados": 10
+  },
+  {
+   "posicao": 15,
+   "fornecedor": "DALETH VEICULOS LTDA EPP",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 720208.54,
+   "pct": 0.274,
+   "lancamentos": 155,
+   "deputados": 18
+  },
+  {
+   "posicao": 16,
+   "fornecedor": "SERV RIO TERCEIRIZAÇÃO E SERVIÇOS",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 683681.91,
+   "pct": 0.26,
+   "lancamentos": 102,
+   "deputados": 9
+  },
+  {
+   "posicao": 17,
+   "fornecedor": "Pontual Loc Car ltda",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 618962.42,
+   "pct": 0.236,
+   "lancamentos": 131,
+   "deputados": 7
+  },
+  {
+   "posicao": 18,
+   "fornecedor": "NOVITTA RENT A CAR TRANSPORTE LTDA ME",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 608930.24,
+   "pct": 0.232,
+   "lancamentos": 91,
+   "deputados": 8
+  },
+  {
+   "posicao": 19,
+   "fornecedor": "MAIS PROPAGANDA LTDA.",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 507572.52,
+   "pct": 0.193,
+   "lancamentos": 23,
+   "deputados": 2
+  },
+  {
+   "posicao": 20,
+   "fornecedor": "FRAME COMUNICACAO DIGITAL LTDA",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 505100.0,
+   "pct": 0.192,
+   "lancamentos": 25,
+   "deputados": 2
+  },
+  {
+   "posicao": 21,
+   "fornecedor": "A DE LIMA CARDOSO",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 490691.22,
+   "pct": 0.187,
+   "lancamentos": 26,
+   "deputados": 2
+  },
+  {
+   "posicao": 22,
+   "fornecedor": "FLEX MARKETING DIRETO LTDA",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 485580.4,
+   "pct": 0.185,
+   "lancamentos": 84,
+   "deputados": 9
+  },
+  {
+   "posicao": 23,
+   "fornecedor": "WMS COMERCIO DE ARTIGOS DE PAPELARIA LTDA",
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "valor": 482777.05,
+   "pct": 0.184,
+   "lancamentos": 748,
+   "deputados": 274
+  },
+  {
+   "posicao": 24,
+   "fornecedor": "Nacional Rent a Car Locação de Veiculos LTDA",
+   "tipo": "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
+   "valor": 481909.88,
+   "pct": 0.183,
+   "lancamentos": 86,
+   "deputados": 10
+  },
+  {
+   "posicao": 25,
+   "fornecedor": "CARNAUBA ASSESSORIA DE COM E PIBLICIDADE",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 450167.85,
+   "pct": 0.171,
+   "lancamentos": 13,
+   "deputados": 2
+  },
+  {
+   "posicao": 26,
+   "fornecedor": "CK INFO DESIGN E MIDIA SOCIAIS",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 450000.0,
+   "pct": 0.171,
+   "lancamentos": 24,
+   "deputados": 1
+  },
+  {
+   "posicao": 27,
+   "fornecedor": "2HC CRIATIVIDADE E PRODUÇÕES LTDA",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 437960.07,
+   "pct": 0.167,
+   "lancamentos": 31,
+   "deputados": 5
+  },
+  {
+   "posicao": 28,
+   "fornecedor": "LIBRE COMUNICAÇÃO E MARKETING EIRELI",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 430000.0,
+   "pct": 0.164,
+   "lancamentos": 53,
+   "deputados": 5
+  },
+  {
+   "posicao": 29,
+   "fornecedor": "AMORETTO CAFES EXPRESSO LTDA",
+   "tipo": "MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
+   "valor": 416767.27,
+   "pct": 0.159,
+   "lancamentos": 549,
+   "deputados": 59
+  },
+  {
+   "posicao": 30,
+   "fornecedor": "ORBE PRODUTORA & SERVIÇOS LTDA",
+   "tipo": "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
+   "valor": 387500.0,
+   "pct": 0.147,
+   "lancamentos": 15,
+   "deputados": 2
+  }
+ ],
+ "concentracao": {
+  "top3": 18.883,
+  "top10": 24.261,
+  "top100": 36.504
+ },
+ "uf": [
+  {
+   "sigla_uf": "RR",
+   "valor": 4970754.74,
+   "deputados_mes": 96,
+   "por_deputado_mes": 51778.7,
+   "deputados": 8,
+   "lancamentos": 2219
+  },
+  {
+   "sigla_uf": "AC",
+   "valor": 4916065.55,
+   "deputados_mes": 96,
+   "por_deputado_mes": 51209.02,
+   "deputados": 8,
+   "lancamentos": 3051
+  },
+  {
+   "sigla_uf": "RO",
+   "valor": 4825198.0,
+   "deputados_mes": 96,
+   "por_deputado_mes": 50262.48,
+   "deputados": 8,
+   "lancamentos": 4328
+  },
+  {
+   "sigla_uf": "RN",
+   "valor": 4689621.21,
+   "deputados_mes": 96,
+   "por_deputado_mes": 48850.22,
+   "deputados": 8,
+   "lancamentos": 4530
+  },
+  {
+   "sigla_uf": "PB",
+   "valor": 6873599.42,
+   "deputados_mes": 144,
+   "por_deputado_mes": 47733.33,
+   "deputados": 12,
+   "lancamentos": 4502
+  },
+  {
+   "sigla_uf": "MS",
+   "valor": 4523999.24,
+   "deputados_mes": 96,
+   "por_deputado_mes": 47124.99,
+   "deputados": 8,
+   "lancamentos": 3359
+  },
+  {
+   "sigla_uf": "PI",
+   "valor": 5686070.81,
+   "deputados_mes": 121,
+   "por_deputado_mes": 46992.32,
+   "deputados": 11,
+   "lancamentos": 3005
+  },
+  {
+   "sigla_uf": "PE",
+   "valor": 13995873.18,
+   "deputados_mes": 301,
+   "por_deputado_mes": 46497.92,
+   "deputados": 26,
+   "lancamentos": 12033
+  },
+  {
+   "sigla_uf": "AP",
+   "valor": 4431272.08,
+   "deputados_mes": 98,
+   "por_deputado_mes": 45217.06,
+   "deputados": 9,
+   "lancamentos": 2368
+  },
+  {
+   "sigla_uf": "CE",
+   "valor": 12212834.04,
+   "deputados_mes": 271,
+   "por_deputado_mes": 45065.81,
+   "deputados": 25,
+   "lancamentos": 7850
+  },
+  {
+   "sigla_uf": "MA",
+   "valor": 9910734.53,
+   "deputados_mes": 220,
+   "por_deputado_mes": 45048.79,
+   "deputados": 21,
+   "lancamentos": 5603
+  },
+  {
+   "sigla_uf": "RS",
+   "valor": 16437382.25,
+   "deputados_mes": 374,
+   "por_deputado_mes": 43950.22,
+   "deputados": 32,
+   "lancamentos": 26262
+  },
+  {
+   "sigla_uf": "ES",
+   "valor": 5144082.84,
+   "deputados_mes": 118,
+   "por_deputado_mes": 43593.92,
+   "deputados": 10,
+   "lancamentos": 4588
+  },
+  {
+   "sigla_uf": "SE",
+   "valor": 4253046.17,
+   "deputados_mes": 98,
+   "por_deputado_mes": 43398.43,
+   "deputados": 9,
+   "lancamentos": 2965
+  },
+  {
+   "sigla_uf": "PR",
+   "valor": 15705844.11,
+   "deputados_mes": 363,
+   "por_deputado_mes": 43266.79,
+   "deputados": 32,
+   "lancamentos": 17876
+  },
+  {
+   "sigla_uf": "AM",
+   "valor": 4143585.8,
+   "deputados_mes": 96,
+   "por_deputado_mes": 43162.35,
+   "deputados": 8,
+   "lancamentos": 1947
+  },
+  {
+   "sigla_uf": "MT",
+   "valor": 4184796.61,
+   "deputados_mes": 97,
+   "por_deputado_mes": 43142.23,
+   "deputados": 9,
+   "lancamentos": 4005
+  },
+  {
+   "sigla_uf": "BA",
+   "valor": 20080619.07,
+   "deputados_mes": 470,
+   "por_deputado_mes": 42724.72,
+   "deputados": 40,
+   "lancamentos": 17548
+  },
+  {
+   "sigla_uf": "AL",
+   "valor": 4533475.08,
+   "deputados_mes": 108,
+   "por_deputado_mes": 41976.62,
+   "deputados": 9,
+   "lancamentos": 3130
+  },
+  {
+   "sigla_uf": "PA",
+   "valor": 8546549.48,
+   "deputados_mes": 205,
+   "por_deputado_mes": 41690.49,
+   "deputados": 18,
+   "lancamentos": 4902
+  },
+  {
+   "sigla_uf": "SC",
+   "valor": 8054428.65,
+   "deputados_mes": 195,
+   "por_deputado_mes": 41304.76,
+   "deputados": 17,
+   "lancamentos": 10358
+  },
+  {
+   "sigla_uf": "MG",
+   "valor": 26138292.87,
+   "deputados_mes": 638,
+   "por_deputado_mes": 40969.11,
+   "deputados": 54,
+   "lancamentos": 28587
+  },
+  {
+   "sigla_uf": "TO",
+   "valor": 3908300.27,
+   "deputados_mes": 97,
+   "por_deputado_mes": 40291.76,
+   "deputados": 9,
+   "lancamentos": 3295
+  },
+  {
+   "sigla_uf": "RJ",
+   "valor": 21964130.29,
+   "deputados_mes": 560,
+   "por_deputado_mes": 39221.66,
+   "deputados": 49,
+   "lancamentos": 20872
+  },
+  {
+   "sigla_uf": "SP",
+   "valor": 32852281.32,
+   "deputados_mes": 845,
+   "por_deputado_mes": 38878.44,
+   "deputados": 74,
+   "lancamentos": 30155
+  },
+  {
+   "sigla_uf": "GO",
+   "valor": 7752356.51,
+   "deputados_mes": 205,
+   "por_deputado_mes": 37816.37,
+   "deputados": 18,
+   "lancamentos": 3991
+  },
+  {
+   "sigla_uf": "DF",
+   "valor": 3412570.73,
+   "deputados_mes": 96,
+   "por_deputado_mes": 35547.61,
+   "deputados": 8,
+   "lancamentos": 2396
+  }
+ ],
+ "partido": [
+  {
+   "sigla_partido": "PSB",
+   "valor": 8551152.66,
+   "deputados_mes": 185,
+   "por_deputado_mes": 46222.45,
+   "deputados": 16,
+   "lancamentos": 8875
+  },
+  {
+   "sigla_partido": "PDT",
+   "valor": 9235168.12,
+   "deputados_mes": 204,
+   "por_deputado_mes": 45270.43,
+   "deputados": 19,
+   "lancamentos": 6737
+  },
+  {
+   "sigla_partido": "REPUBLICANOS",
+   "valor": 23761304.45,
+   "deputados_mes": 542,
+   "por_deputado_mes": 43840.05,
+   "deputados": 48,
+   "lancamentos": 19113
+  },
+  {
+   "sigla_partido": "PT",
+   "valor": 35460728.11,
+   "deputados_mes": 809,
+   "por_deputado_mes": 43832.79,
+   "deputados": 70,
+   "lancamentos": 40745
+  },
+  {
+   "sigla_partido": "UNIÃO",
+   "valor": 31105502.94,
+   "deputados_mes": 718,
+   "por_deputado_mes": 43322.43,
+   "deputados": 62,
+   "lancamentos": 25480
+  },
+  {
+   "sigla_partido": "PP",
+   "valor": 26338729.34,
+   "deputados_mes": 608,
+   "por_deputado_mes": 43320.28,
+   "deputados": 53,
+   "lancamentos": 21546
+  },
+  {
+   "sigla_partido": "PCDOB",
+   "valor": 4319116.0,
+   "deputados_mes": 101,
+   "por_deputado_mes": 42763.52,
+   "deputados": 9,
+   "lancamentos": 2863
+  },
+  {
+   "sigla_partido": "PRD",
+   "valor": 2563979.27,
+   "deputados_mes": 60,
+   "por_deputado_mes": 42732.99,
+   "deputados": 5,
+   "lancamentos": 2337
+  },
+  {
+   "sigla_partido": "PODE",
+   "valor": 8265393.47,
+   "deputados_mes": 194,
+   "por_deputado_mes": 42605.12,
+   "deputados": 19,
+   "lancamentos": 5421
+  },
+  {
+   "sigla_partido": "PV",
+   "valor": 2247970.31,
+   "deputados_mes": 53,
+   "por_deputado_mes": 42414.53,
+   "deputados": 5,
+   "lancamentos": 1495
+  },
+  {
+   "sigla_partido": "SOLIDARIEDADE",
+   "valor": 2542461.83,
+   "deputados_mes": 60,
+   "por_deputado_mes": 42374.36,
+   "deputados": 5,
+   "lancamentos": 2080
+  },
+  {
+   "sigla_partido": "PSD",
+   "valor": 23218034.3,
+   "deputados_mes": 548,
+   "por_deputado_mes": 42368.68,
+   "deputados": 49,
+   "lancamentos": 18610
+  },
+  {
+   "sigla_partido": "MDB",
+   "valor": 22105052.07,
+   "deputados_mes": 523,
+   "por_deputado_mes": 42265.87,
+   "deputados": 45,
+   "lancamentos": 18138
+  },
+  {
+   "sigla_partido": "PSDB",
+   "valor": 6626954.67,
+   "deputados_mes": 159,
+   "por_deputado_mes": 41678.96,
+   "deputados": 14,
+   "lancamentos": 6944
+  },
+  {
+   "sigla_partido": "PSOL",
+   "valor": 6507232.34,
+   "deputados_mes": 158,
+   "por_deputado_mes": 41185.01,
+   "deputados": 14,
+   "lancamentos": 7106
+  },
+  {
+   "sigla_partido": "PL",
+   "valor": 44205179.42,
+   "deputados_mes": 1081,
+   "por_deputado_mes": 40892.86,
+   "deputados": 95,
+   "lancamentos": 40091
+  },
+  {
+   "sigla_partido": "REDE",
+   "valor": 692157.48,
+   "deputados_mes": 17,
+   "por_deputado_mes": 40715.15,
+   "deputados": 4,
+   "lancamentos": 598
+  },
+  {
+   "sigla_partido": "AVANTE",
+   "valor": 3470864.25,
+   "deputados_mes": 91,
+   "por_deputado_mes": 38141.37,
+   "deputados": 8,
+   "lancamentos": 3991
+  },
+  {
+   "sigla_partido": "CIDADANIA",
+   "valor": 1435920.4,
+   "deputados_mes": 48,
+   "por_deputado_mes": 29915.01,
+   "deputados": 4,
+   "lancamentos": 1498
+  },
+  {
+   "sigla_partido": "NOVO",
+   "valor": 1491276.73,
+   "deputados_mes": 57,
+   "por_deputado_mes": 26162.75,
+   "deputados": 5,
+   "lancamentos": 2051
+  },
+  {
+   "sigla_partido": "PMDB",
+   "valor": 3581.87,
+   "deputados_mes": 1,
+   "por_deputado_mes": 3581.87,
+   "deputados": 1,
+   "lancamentos": 1
+  },
+  {
+   "sigla_partido": "S.PART.",
+   "valor": 4.82,
+   "deputados_mes": 4,
+   "por_deputado_mes": 1.21,
+   "deputados": 1,
+   "lancamentos": 5
+  }
+ ],
+ "cascata": [
+  {
+   "ano": 2025,
+   "mes": 1,
+   "api": 13948,
+   "bronze": 13948,
+   "silver": 13948,
+   "gold": 13948,
+   "valor_silver": 17901508.94,
+   "valor_gold": 17901508.94,
+   "nome": "jan/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 2,
+   "api": 20398,
+   "bronze": 20398,
+   "silver": 20398,
+   "gold": 20398,
+   "valor_silver": 21640116.52,
+   "valor_gold": 21640116.52,
+   "nome": "fev/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 3,
+   "api": 20227,
+   "bronze": 20227,
+   "silver": 20227,
+   "gold": 20227,
+   "valor_silver": 21590719.69,
+   "valor_gold": 21590719.69,
+   "nome": "mar/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 4,
+   "api": 21664,
+   "bronze": 21664,
+   "silver": 21664,
+   "gold": 21664,
+   "valor_silver": 22476574.32,
+   "valor_gold": 22476574.32,
+   "nome": "abr/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 5,
+   "api": 21474,
+   "bronze": 21474,
+   "silver": 21474,
+   "gold": 21474,
+   "valor_silver": 22280462.0,
+   "valor_gold": 22280462.0,
+   "nome": "mai/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 6,
+   "api": 19608,
+   "bronze": 19608,
+   "silver": 19608,
+   "gold": 19608,
+   "valor_silver": 21919813.48,
+   "valor_gold": 21919813.48,
+   "nome": "jun/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 7,
+   "api": 20377,
+   "bronze": 20377,
+   "silver": 20377,
+   "gold": 20377,
+   "valor_silver": 23141598.95,
+   "valor_gold": 23141598.95,
+   "nome": "jul/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 8,
+   "api": 21554,
+   "bronze": 21554,
+   "silver": 21554,
+   "gold": 21554,
+   "valor_silver": 22686181.74,
+   "valor_gold": 22686181.74,
+   "nome": "ago/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 9,
+   "api": 21346,
+   "bronze": 21346,
+   "silver": 21346,
+   "gold": 21346,
+   "valor_silver": 22544514.23,
+   "valor_gold": 22544514.23,
+   "nome": "set/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 10,
+   "api": 21935,
+   "bronze": 21935,
+   "silver": 21935,
+   "gold": 21935,
+   "valor_silver": 23757687.27,
+   "valor_gold": 23757687.27,
+   "nome": "out/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 11,
+   "api": 18183,
+   "bronze": 18183,
+   "silver": 18183,
+   "gold": 18183,
+   "valor_silver": 22252409.8,
+   "valor_gold": 22252409.8,
+   "nome": "nov/2025",
+   "bate": "sim"
+  },
+  {
+   "ano": 2025,
+   "mes": 12,
+   "api": 15011,
+   "bronze": 15011,
+   "silver": 15011,
+   "gold": 15011,
+   "valor_silver": 21956177.91,
+   "valor_gold": 21956177.91,
+   "nome": "dez/2025",
+   "bate": "sim"
+  }
+ ]
+}

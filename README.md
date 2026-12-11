@@ -39,7 +39,7 @@ A Câmara publica cada lançamento. A pergunta foi dividida em quatro, uma por t
 
 Total de 2025: R$ 264.147.764,85 em 235.725 lançamentos.
 
-As respostas também estão no dashboard `Cota parlamentar (CEAP)`, publicado pelo bundle (ver [Dashboard](#10--dashboard)).
+As respostas estão em gráficos no [portal de relatórios](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/), publicado no GitHub Pages e aberto a qualquer pessoa, e no dashboard `Cota parlamentar (CEAP)` do workspace, publicado pelo bundle (ver [Dashboard e relatórios](#10--dashboard-e-relatórios)).
 
 ## 3. 🔌 A API
 
@@ -94,6 +94,7 @@ flowchart TB
     end
 
     D["Dashboard<br/>Cota parlamentar (CEAP)"]
+    R["Relatórios<br/>GitHub Pages"]
 
     A1 -- "01_bronze.py extrai" --> L1
     A2 -- "01_bronze.py extrai" --> L2
@@ -110,6 +111,7 @@ flowchart TB
     S1 -- "UF" --> G3
     S3 -- "partido na data" --> G4
     G1 & G2 & G3 & G4 --> D
+    G1 & G2 & G3 & G4 -- "gerar_relatorios.py" --> R
 ```
 
 | Etapa | Como |
@@ -119,6 +121,7 @@ flowchart TB
 | Bronze para Silver | `02_silver_*.py`: `MERGE` por chave com versão |
 | Silver para Gold | `03_gold.py`: `CREATE OR REPLACE`, conferida contra a Silver |
 | Gold para dashboard | `dashboards/cota_parlamentar.lvdash.json`, publicado pelo bundle |
+| Gold para relatórios | `relatorios/gerar_relatorios.py` lê a Gold e grava as páginas em `docs/`, publicadas pelo GitHub Pages |
 
 | Camada | Notebook | Garante |
 |---|---|---|
@@ -291,7 +294,7 @@ igual à Silver, nos 12 meses. O ano inteiro foi extraído de novo, e o 1º `MER
 nenhuma linha: a Câmara não mudou nada desde a extração anterior. A conferência de ponta a ponta e a prova de
 idempotência estão em [Conferência e idempotência](#6--conferência-e-idempotência).
 
-## 10. 📊 Dashboard
+## 10. 📊 Dashboard e relatórios
 
 `resources/dashboard.yml` publica o dashboard AI/BI `Cota parlamentar (CEAP)`, definido em
 `dashboards/cota_parlamentar.lvdash.json`. As consultas usam o catálogo do target (`camara_dev` ou `camara`) e o
@@ -306,6 +309,34 @@ schema `gold`, e o SQL warehouse é encontrado pelo nome (`Serverless Starter Wa
 | Gasto médio por deputado e mês, por UF | `gold.gasto_por_uf_mes` |
 | Gasto médio por deputado e mês, por partido (5 ou mais deputados) | `gold.gasto_por_partido_mes` |
 
+### 10.1. 📈 Relatórios no GitHub Pages
+
+O dashboard só abre para quem tem acesso ao workspace. Para quem não tem, as mesmas respostas estão no
+[portal de relatórios](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/), com gráficos interativos (valor de cada barra ao passar o mouse), tabelas ordenáveis
+e modo claro e escuro. As páginas trazem os dados embutidos e não dependem de nenhum serviço externo.
+
+| Relatório | Pergunta | Fonte |
+|---|---|---|
+| [01 · Gasto mensal](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/relatorios/01_gasto_mensal.html) | Quanto a cota custa por mês? | `gold.gasto_por_tipo_mes` |
+| [02 · Tipos de despesa](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/relatorios/02_tipos_de_despesa.html) | Em que se gasta? | `gold.gasto_por_tipo_mes` |
+| [03 · Fornecedores](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/relatorios/03_fornecedores.html) | Quem recebe? | `gold.maiores_fornecedores` |
+| [04 · Estados (UF)](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/relatorios/04_estados.html) | Quais estados gastam mais por deputado? | `gold.gasto_por_uf_mes` |
+| [05 · Partidos](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/relatorios/05_partidos.html) | Quais partidos gastam mais por deputado? | `gold.gasto_por_partido_mes` |
+| [06 · Governança e conferência](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/relatorios/06_governanca.html) | Os números estão certos e podem ser reproduzidos? | Bronze, Silver, Gold e a task `conferencia` |
+
+O relatório 06 também traz os notebooks da execução de referência, exportados do Databricks com o resultado de cada
+célula (`docs/execucao/`).
+
+Para gerar de novo, depois de uma nova execução do Job:
+
+```powershell
+python relatorios/gerar_relatorios.py --catalogo camara
+```
+
+O script consulta a Gold pelo SQL warehouse com o Databricks CLI (o mesmo login do bundle), grava os dados em
+`docs/relatorios/dados.json` e reescreve as páginas. O texto de cada resposta é calculado a partir dos dados. Os
+gráficos são SVG desenhados por `docs/assets/graficos.js`, sem bibliotecas externas.
+
 ## 11. 🔐 Chaves e credenciais
 
 A API da Câmara não usa chave: é pública, e o código não manda nenhum cabeçalho de autenticação (`chamar()` em
@@ -318,11 +349,13 @@ no histórico):
 
 ```bash
 P='dapi[0-9a-f]{20,}|ghp_|github_pat_|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN|password|senha|secret|token|api[_-]?key|authorization|bearer'
-git grep -n -i -E "$P" -- . ':!README.md' ':!.gitignore'                    # arquivos atuais: nenhum resultado
-git log --all -p -- . ':!README.md' ':!.gitignore' | grep -i -E "^[+-].*($P)"  # histórico inteiro: nenhum resultado
+F=(-- . ':!README.md' ':!.gitignore' ':!docs/relatorios')
+git grep -n -i -E "$P" "${F[@]}"                          # arquivos atuais: nenhum resultado
+git log --all -p "${F[@]}" | grep -i -E "^[+-].*($P)"     # histórico inteiro: nenhum resultado
 ```
 
-O README e o `.gitignore` ficam fora da busca porque citam essas palavras. O `.gitignore` bloqueia `.databrickscfg`, `.env`, chaves (`*.pem`, `*.key`) e a pasta `.databricks/` do CLI.
+O README e o `.gitignore` ficam fora da busca porque citam essas palavras. `docs/relatorios/` também fica, porque traz os
+dados da API, e um dos tipos de despesa se chama "Aquisição de tokens e certificados digitais". O `.gitignore` bloqueia `.databrickscfg`, `.env`, chaves (`*.pem`, `*.key`) e a pasta `.databricks/` do CLI.
 
 ## 12. 📁 Repositório e Git folder
 

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Gasto mensal</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<nav class="topo" aria-label="Relatórios"><ul><li><a href="../index.html">Portal</a></li><li><a href="../relatorios/01_gasto_mensal.html" aria-current="page">01 · Gasto mensal</a></li><li><a href="../relatorios/02_tipos_de_despesa.html">02 · Tipos de despesa</a></li><li><a href="../relatorios/03_fornecedores.html">03 · Fornecedores</a></li><li><a href="../relatorios/04_estados.html">04 · Estados (UF)</a></li><li><a href="../relatorios/05_partidos.html">05 · Partidos</a></li><li><a href="../relatorios/06_governanca.html">06 · Governança e conferência</a></li></ul></nav>
+<main>
+<header class="capa"><span class="selo">Relatório 01</span><h1>Gasto mensal</h1><p class="pergunta">Quanto a cota parlamentar custa por mês, e o gasto varia ao longo do ano?</p></header><div class="resposta"><strong>R$ 22,0 mi por mês em média.</strong> O menor mês foi janeiro de 2025 (R$ 17,9 mi), mês de recesso parlamentar; o maior, outubro de 2025 (R$ 23,8 mi). Fora janeiro, todos os meses ficam entre R$ 21,6 mi e R$ 23,8 mi.</div><div class="indicadores"><div class="indicador"><div class="rotulo">Gasto em 2025</div><div class="valor">R$ 264,1 mi</div><div class="nota">235.725 lançamentos</div></div><div class="indicador"><div class="rotulo">Média mensal</div><div class="valor">R$ 22,0 mi</div><div class="nota">total dividido por 12 meses</div></div><div class="indicador"><div class="rotulo">Maior mês</div><div class="valor">Outubro</div><div class="nota">R$ 23,8 mi</div></div><div class="indicador"><div class="rotulo">Menor mês</div><div class="valor">Janeiro</div><div class="nota">R$ 17,9 mi</div></div></div><section class="cartao"><h2>Gasto líquido por mês</h2><p class="sub">Soma dos lançamentos de cada mês de competência. A linha tracejada é a média mensal.</p><div class="grafico" id="g1"></div><p class="fonte">Fonte: <code>gold.gasto_por_tipo_mes</code>, execução 760146181389869 do Job no prod. Valores líquidos em reais, com estornos descontados.</p></section><section class="cartao"><h2>Tabela</h2><p class="sub">Clique no título de uma coluna para ordenar.</p><div class="tabela" id="t1"></div></section>
+</main>
+<footer>Lakehouse - Análise de Despesas com Cota Parlamentar da Câmara Federal de 2025 · Desenvolvedor: Ismael Mesquita ·
+<a href="https://github.com/ismaelmesquita28-coder/Lakehouse-camara-federal-despesas">código no GitHub</a></footer>
+<script type="application/json" id="dados">{"meses": [{"ano": 2025, "mes": 1, "valor": 17901508.94, "lancamentos": 13948, "deputados": 519, "por_deputado": 34492.31, "nome": "janeiro de 2025"}, {"ano": 2025, "mes": 2, "valor": 21640116.52, "lancamentos": 20398, "deputados": 524, "por_deputado": 41297.93, "nome": "fevereiro de 2025"}, {"ano": 2025, "mes": 3, "valor": 21590719.69, "lancamentos": 20227, "deputados": 518, "por_deputado": 41680.93, "nome": "março de 2025"}, {"ano": 2025, "mes": 4, "valor": 22476574.32, "lancamentos": 21664, "deputados": 516, "por_deputado": 43559.25, "nome": "abril de 2025"}, {"ano": 2025, "mes": 5, "valor": 22280462.0, "lancamentos": 21474, "deputados": 513, "por_deputado": 43431.7, "nome": "maio de 2025"}, {"ano": 2025, "mes": 6, "valor": 21919813.48, "lancamentos": 19608, "deputados": 514, "por_deputado": 42645.55, "nome": "junho de 2025"}, {"ano": 2025, "mes": 7, "valor": 23141598.95, "lancamentos": 20377, "deputados": 514, "por_deputado": 45022.57, "nome": "julho de 2025"}, {"ano": 2025, "mes": 8, "valor": 22686181.74, "lancamentos": 21554, "deputados": 517, "por_deputado": 43880.43, "nome": "agosto de 2025"}, {"ano": 2025, "mes": 9, "valor": 22544514.23, "lancamentos": 21346, "deputados": 512, "por_deputado": 44032.25, "nome": "setembro de 2025"}, {"ano": 2025, "mes": 10, "valor": 23757687.27, "lancamentos": 21935, "deputados": 513, "por_deputado": 46311.28, "nome": "outubro de 2025"}, {"ano": 2025, "mes": 11, "valor": 22252409.8, "lancamentos": 18183, "deputados": 523, "por_deputado": 42547.63, "nome": "novembro de 2025"}, {"ano": 2025, "mes": 12, "valor": 21956177.91, "lancamentos": 15011, "deputados": 517, "por_deputado": 42468.43, "nome": "dezembro de 2025"}], "media": 22012313.7375, "abrev": ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]}</script>
+<script src="../assets/graficos.js"></script>
+<script>
+const D = dados();
+const imax = D.meses.reduce((a, m, i, l) => m.valor > l[a].valor ? i : a, 0);
+const imin = D.meses.reduce((a, m, i, l) => m.valor < l[a].valor ? i : a, 0);
+colunas(document.getElementById("g1"), D.meses.map(m => ({
+  rotulo: D.abrev[m.mes - 1], rotuloLongo: m.nome, valor: m.valor,
+  dica: [[fmt.brl(m.valor), "gasto líquido"], [fmt.int(m.lancamentos), "lançamentos"], [fmt.int(m.deputados), "deputados com gasto"]]
+})), { referencia: { valor: D.media, rotulo: "Média mensal" }, destaque: [imax, imin], descricao: "Gasto líquido por mês" });
+tabela(document.getElementById("t1"), [
+  { titulo: "Mês", campo: "nome" },
+  { titulo: "Gasto líquido", campo: "valor", formato: fmt.brl, numero: true },
+  { titulo: "Lançamentos", campo: "lancamentos", formato: fmt.int, numero: true },
+  { titulo: "Deputados com gasto", campo: "deputados", formato: fmt.int, numero: true },
+  { titulo: "Gasto por deputado", campo: "por_deputado", formato: fmt.brl, numero: true },
+], D.meses);</script>
+</body>
+</html>
