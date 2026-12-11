@@ -17,7 +17,7 @@ A Câmara publica cada lançamento. A pergunta foi dividida em quatro, uma por t
 | Quais estados gastam mais por deputado? | `gold.gasto_por_uf_mes` | RR, AC e RO gastam mais por deputado (cerca de R$ 600 mil no ano); SP, GO e DF, menos (R$ 430 mil a 470 mil) |
 | Quais partidos gastam mais por deputado? | `gold.gasto_por_partido_mes` | Entre os 18 partidos com 5 ou mais deputados, a diferença é pequena: PSB (R$ 46,2 mil por deputado e mês), PDT e Republicanos no topo; PL, a maior bancada, R$ 40,9 mil; NOVO, R$ 26,2 mil, bem abaixo dos demais |
 
-Total de 2025: R$ 264.147.764,15 em 235.725 lançamentos.
+Total de 2025: R$ 264.147.764,85 em 235.725 lançamentos.
 
 As respostas também estão no dashboard `Cota parlamentar (CEAP)`, publicado pelo bundle (ver [Dashboard](#dashboard)).
 
@@ -139,22 +139,32 @@ justificativa de cada regra estão na seção 4.1 do notebook.
 
 ### Conferência em cada camada
 
-| Camada | Onde | O que confere | Resultado no dev (jan a mar) |
+| Camada | Onde | O que confere | Resultado no prod (ano de 2025) |
 |---|---|---|---|
 | setup | `00_setup.py`, seção 2 | catálogo, 3 schemas e 2 volumes existem, com o `COMMENT` esperado (`information_schema`) | 6 de 6 objetos |
 | Landing | `01_bronze.py`, seção 5.1 | cada arquivo relido tem o número de itens que o `X-Total-Count` da API informou | todos batem |
-| Bronze | `01_bronze.py`, seção 7; `04_conferencia.py`, seção 1 | o total da API bate com os itens de cada linha; todo arquivo da landing virou exatamente uma linha | 48 arquivos, 48 linhas, nenhum sobrando |
-| Silver | `02_silver_*.py`, última seção | linhas e chaves únicas batem com a extração mais recente da Bronze; regras de qualidade | despesas: 54.573 = Bronze; deputados: 857 pares (deputado, partido); filiação: 5.104 eventos em 1.289 períodos |
+| Bronze | `01_bronze.py`, seção 7; `04_conferencia.py`, seção 1 | o total da API bate com os itens de cada linha; todo arquivo da landing virou exatamente uma linha | 54 arquivos, 54 linhas, nenhum sobrando |
+| Silver | `02_silver_*.py`, última seção | linhas e chaves únicas batem com a extração mais recente da Bronze; regras de qualidade | despesas: 235.725 = Bronze; deputados: 857 pares (deputado, partido); filiação: 5.104 eventos em 1.289 períodos |
 | Gold | `03_gold.py`, seção 5 | soma e lançamentos de cada tabela batem com a Silver, no total e mês a mês | diferença zero nas 4 tabelas |
-| Ponta a ponta | `04_conferencia.py`, seção 2 | o número da API chega igual à Bronze, à Silver e às 3 tabelas Gold mensais; o valor da Silver chega igual à Gold | todos os meses e tópicos batem |
+| Ponta a ponta | `04_conferencia.py`, seção 2 | o número da API chega igual à Bronze, à Silver e às 3 tabelas Gold mensais; o valor da Silver chega igual à Gold | os 12 meses e os 3 tópicos batem |
 
-Cascata das despesas no dev (`04_conferencia.py`, seção 2):
+Cascata das despesas no prod (`04_conferencia.py`, seção 2):
 
 | Mês | API | Bronze | Silver | Gold tipo | Gold UF | Gold partido | Valor Silver | Valor Gold |
 |---|---|---|---|---|---|---|---|---|
 | 2025-01 | 13.948 | 13.948 | 13.948 | 13.948 | 13.948 | 13.948 | 17.901.508,94 | 17.901.508,94 |
 | 2025-02 | 20.398 | 20.398 | 20.398 | 20.398 | 20.398 | 20.398 | 21.640.116,52 | 21.640.116,52 |
 | 2025-03 | 20.227 | 20.227 | 20.227 | 20.227 | 20.227 | 20.227 | 21.590.719,69 | 21.590.719,69 |
+| 2025-04 | 21.664 | 21.664 | 21.664 | 21.664 | 21.664 | 21.664 | 22.476.574,32 | 22.476.574,32 |
+| 2025-05 | 21.474 | 21.474 | 21.474 | 21.474 | 21.474 | 21.474 | 22.280.462,00 | 22.280.462,00 |
+| 2025-06 | 19.608 | 19.608 | 19.608 | 19.608 | 19.608 | 19.608 | 21.919.813,48 | 21.919.813,48 |
+| 2025-07 | 20.377 | 20.377 | 20.377 | 20.377 | 20.377 | 20.377 | 23.141.598,95 | 23.141.598,95 |
+| 2025-08 | 21.554 | 21.554 | 21.554 | 21.554 | 21.554 | 21.554 | 22.686.181,74 | 22.686.181,74 |
+| 2025-09 | 21.346 | 21.346 | 21.346 | 21.346 | 21.346 | 21.346 | 22.544.514,23 | 22.544.514,23 |
+| 2025-10 | 21.935 | 21.935 | 21.935 | 21.935 | 21.935 | 21.935 | 23.757.687,27 | 23.757.687,27 |
+| 2025-11 | 18.183 | 18.183 | 18.183 | 18.183 | 18.183 | 18.183 | 22.252.409,80 | 22.252.409,80 |
+| 2025-12 | 15.011 | 15.011 | 15.011 | 15.011 | 15.011 | 15.011 | 21.956.177,91 | 21.956.177,91 |
+| Ano | 235.725 | 235.725 | 235.725 | 235.725 | 235.725 | 235.725 | 264.147.764,85 | 264.147.764,85 |
 
 Deputados: a API informa 879 itens, a Bronze tem 879, e a Silver tem 857, igual ao número de pares (deputado, partido)
 distintos da Bronze. Histórico: a API informa 6.906 eventos, a Bronze tem 6.906, e a Silver soma 5.104, igual aos
@@ -167,7 +177,7 @@ A idempotência é provada em três níveis. Todos interrompem o Job se falharem
 | Nível | Como | Esperado | Resultado |
 |---|---|---|---|
 | `MERGE` | cada Silver aplica o mesmo `MERGE` duas vezes seguidas | o 2º não insere, atualiza nem apaga nenhuma linha | 0 linhas nas 3 Silver |
-| Nova extração | cada execução do Job extrai de novo e grava um arquivo novo na landing | a Bronze ganha uma versão; a Silver só muda se a Câmara mudou o dado | prod: o 1º `MERGE` de despesas alterou 0 das 235.725 linhas |
+| Nova extração | cada execução do Job extrai de novo e grava um arquivo novo na landing | a Bronze ganha uma versão; a Silver só muda se a Câmara mudou o dado | prod: o 1º `MERGE` de despesas alterou 0 das 235.725 linhas, nas duas últimas execuções |
 | Pipeline inteiro | `04_conferencia.py` fotografa as 10 tabelas, executa de novo a Bronze (sem extração), as 3 Silver e a Gold, e fotografa outra vez | mesmas linhas e mesmo checksum do conteúdo em todas; 0 linhas inseridas, atualizadas ou apagadas na Bronze e na Silver | 10 de 10 tabelas iguais |
 
 O checksum é a soma do `xxhash64` de cada linha inteira, então não depende da ordem das linhas. A Gold é recriada
@@ -175,20 +185,20 @@ por `CREATE OR REPLACE` e ganha uma versão Delta nova; por isso, para ela, a pr
 Gold precisa ser determinística: o nome do fornecedor usa `mode(fornecedor, true)` e o tipo principal usa
 `max_by` com desempate pelo nome, para que um empate dê sempre o mesmo resultado.
 
-Prova do pipeline inteiro no dev ([run 369779977047982](https://dbc-b8936182-5138.cloud.databricks.com/jobs/239664008104320/runs/369779977047982), task `conferencia`):
+Prova do pipeline inteiro no prod ([run 760146181389869](https://dbc-b8936182-5138.cloud.databricks.com/jobs/34184031709909/runs/760146181389869), task `conferencia`):
 
 | Tabela | Linhas antes | Linhas depois | Mesmo conteúdo | Versão Delta antes, depois | Linhas alteradas |
 |---|---|---|---|---|---|
-| `bronze.deputados_raw` | 16 | 16 | sim | 25, 26 | 0 |
-| `bronze.despesas_raw` | 29 | 29 | sim | 25, 26 | 0 |
-| `bronze.historico_raw` | 3 | 3 | sim | 6, 7 | 0 |
-| `silver.deputados` | 857 | 857 | sim | 24, 26 | 0 |
-| `silver.despesas` | 54.573 | 54.573 | sim | 10, 12 | 0 |
-| `silver.filiacao_partidaria` | 1.289 | 1.289 | sim | 6, 8 | 0 |
-| `gold.gasto_por_tipo_mes` | 54 | 54 | sim | 79, 89 | recriada |
-| `gold.maiores_fornecedores` | 9.817 | 9.817 | sim | 95, 107 | recriada |
-| `gold.gasto_por_uf_mes` | 81 | 81 | sim | 71, 80 | recriada |
-| `gold.gasto_por_partido_mes` | 63 | 63 | sim | 29, 39 | recriada |
+| `bronze.deputados_raw` | 4 | 4 | sim | 8, 9 | 0 |
+| `bronze.despesas_raw` | 48 | 48 | sim | 9, 10 | 0 |
+| `bronze.historico_raw` | 2 | 2 | sim | 4, 5 | 0 |
+| `silver.deputados` | 857 | 857 | sim | 8, 10 | 0 |
+| `silver.despesas` | 235.725 | 235.725 | sim | 6, 8 | 0 |
+| `silver.filiacao_partidaria` | 1.289 | 1.289 | sim | 4, 6 | 0 |
+| `gold.gasto_por_tipo_mes` | 226 | 226 | sim | 39, 49 | recriada |
+| `gold.maiores_fornecedores` | 22.218 | 22.218 | sim | 47, 59 | recriada |
+| `gold.gasto_por_uf_mes` | 324 | 324 | sim | 35, 44 | recriada |
+| `gold.gasto_por_partido_mes` | 245 | 245 | sim | 19, 29 | recriada |
 
 As versões novas vêm do `COMMENT ON TABLE` da Bronze e dos dois `MERGE` de cada Silver: o histórico Delta registra
 a operação mesmo quando nenhuma linha é gravada.
@@ -250,15 +260,16 @@ flowchart LR
 `silver_despesas` e `silver_filiacao` esperam também `silver_deputados`, porque as regras de qualidade conferem que
 todo deputado da despesa tem cadastro e que todo deputado tem ao menos um período de filiação. As tasks de Bronze
 tentam de novo até 2 vezes (a API às vezes oscila, e tentar de novo é seguro); o Job tem limite de 2 h.
-`conferencia` roda por último e executa de novo Bronze, Silver e Gold para provar a idempotência; no dev leva
-cerca de 5 minutos.
+`conferencia` roda por último e executa de novo Bronze, Silver e Gold para provar a idempotência; leva cerca de
+5 minutos, no dev e no prod.
 
 ### Execução de referência
 
-[Run 366374241533499](https://dbc-b8936182-5138.cloud.databricks.com/jobs/34184031709909/runs/366374241533499) no
-prod (ano de 2025): 8 de 8 tasks com sucesso na 1ª tentativa, em 18 min 23 s. A Gold soma R$ 264.147.764,15 nas
-quatro tabelas, igual à Silver, nos 12 meses. Como o ano já tinha sido extraído antes, o 1º `MERGE` da Silver de
-despesas não alterou nenhuma linha: a Câmara não mudou nada entre as duas extrações. O link abre só para quem tem
+[Run 760146181389869](https://dbc-b8936182-5138.cloud.databricks.com/jobs/34184031709909/runs/760146181389869) no prod (ano de 2025), a partir da `main`: 9 de 9 tasks com sucesso na 1ª
+tentativa, em 23 min 40 s, sendo 5 min 23 s da task `conferencia`. A Gold soma R$ 264.147.764,85 nas quatro tabelas,
+igual à Silver, nos 12 meses. O ano inteiro foi extraído de novo, e o 1º `MERGE` da Silver de despesas não alterou
+nenhuma linha: a Câmara não mudou nada desde a extração anterior. A conferência de ponta a ponta e a prova de
+idempotência estão em [Conferência e idempotência](#conferência-e-idempotência). O link abre só para quem tem
 acesso ao workspace do autor.
 
 ## Dashboard
