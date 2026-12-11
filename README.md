@@ -205,7 +205,7 @@ por `CREATE OR REPLACE` e ganha uma versão Delta nova; por isso, para ela, a pr
 Gold precisa ser determinística: o nome do fornecedor usa `mode(fornecedor, true)` e o tipo principal usa
 `max_by` com desempate pelo nome, para que um empate dê sempre o mesmo resultado.
 
-Prova do pipeline inteiro no prod ([run 760146181389869](https://dbc-b8936182-5138.cloud.databricks.com/jobs/34184031709909/runs/760146181389869), task `conferencia`):
+Prova do pipeline inteiro no prod (execução 760146181389869, [relatório da task `conferencia`](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/execucao/08_conferencia.html)):
 
 | Tabela | Linhas antes | Linhas depois | Mesmo conteúdo | Versão Delta antes, depois | Linhas alteradas |
 |---|---|---|---|---|---|
@@ -285,12 +285,33 @@ tentam de novo até 2 vezes (a API às vezes oscila, e tentar de novo é seguro)
 
 ### 9.1. 🏁 Execução de referência
 
-[Run 760146181389869](https://dbc-b8936182-5138.cloud.databricks.com/jobs/34184031709909/runs/760146181389869) no prod (ano de 2025), a partir da `main`: 9 de 9 tasks com sucesso na 1ª
+Execução 760146181389869 no prod (ano de 2025), a partir da `main`: 9 de 9 tasks com sucesso na 1ª
 tentativa, em 23 min 40 s, sendo 5 min 23 s da task `conferencia`. A Gold soma R$ 264.147.764,85 nas quatro tabelas,
 igual à Silver, nos 12 meses. O ano inteiro foi extraído de novo, e o 1º `MERGE` da Silver de despesas não alterou
 nenhuma linha: a Câmara não mudou nada desde a extração anterior. A conferência de ponta a ponta e a prova de
-idempotência estão em [Conferência e idempotência](#6--conferência-e-idempotência). O link abre só para quem tem
-acesso ao workspace do autor.
+idempotência estão em [Conferência e idempotência](#6--conferência-e-idempotência).
+
+### 9.2. 📄 Relatórios da execução
+
+Cada task da execução de referência foi exportada do Databricks como HTML, com o código e o resultado de cada célula,
+e está publicada no GitHub Pages. Os relatórios abrem em qualquer navegador, sem acesso ao workspace.
+
+Página inicial: [https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/)
+
+| Task | Relatório | O que mostra |
+|---|---|---|
+| `setup` | [00_setup](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/execucao/00_setup.html) | catálogo, schemas e volumes conferidos |
+| `bronze_deputados` | [01_bronze_deputados](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/execucao/01_bronze_deputados.html) | extração e conferência da landing e da Bronze |
+| `bronze_despesas` | [02_bronze_despesas](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/execucao/02_bronze_despesas.html) | extração dos 12 meses e conferência da landing e da Bronze |
+| `bronze_historico` | [03_bronze_historico](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/execucao/03_bronze_historico.html) | extração do histórico e conferência da landing e da Bronze |
+| `silver_deputados` | [04_silver_deputados](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/execucao/04_silver_deputados.html) | escopo, `MERGE` duas vezes e conferência |
+| `silver_despesas` | [05_silver_despesas](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/execucao/05_silver_despesas.html) | chave, escopo, regras de qualidade, `MERGE` duas vezes e conferência |
+| `silver_filiacao` | [06_silver_filiacao](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/execucao/06_silver_filiacao.html) | períodos de filiação, qualidade e `MERGE` |
+| `gold` | [07_gold](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/execucao/07_gold.html) | as quatro tabelas de resposta e a conferência contra a Silver |
+| `conferencia` | [08_conferencia](https://ismaelmesquita28-coder.github.io/Lakehouse-camara-federal-despesas/execucao/08_conferencia.html) | conferência de ponta a ponta e prova de idempotência |
+
+Os arquivos ficam em `docs/`, publicada pelo GitHub Pages a partir da branch `main`. Para gerar de novo após outra
+execução, exporte cada task com `databricks jobs export-run <run_id da task> --views-to-export CODE`.
 
 ## 10. 📊 Dashboard
 
