@@ -94,7 +94,7 @@ display(spark.table(T_TIPO).where("posicao_no_mes <= 5").orderBy("ano", "mes", "
 # MAGIC
 # MAGIC | Decisão | Por quê |
 # MAGIC |---|---|
-# MAGIC | Fica **fora** quem tem o alerta `cnpj_cpf_invalido` | são os 4 "CNPJs" de telefonia interna da Câmara (`RAMAL`, `CELULAR FUNCIONAL`): não são fornecedores. A conferência soma esse valor de volta |
+# MAGIC | Fica **fora** quem tem o alerta `cnpj_cpf_invalido` | são 4 "CNPJs" fictícios que a Câmara usa quando não há CNPJ de verdade: 3 de telefonia interna (`00000000000001` `CELULAR FUNCIONAL`, `...02` `LINHA DIRETA`, `...06` `RAMAL`) e o `00000000000010`, que junta **fornecedores estrangeiros** de software (Adobe, Zoom, ChatGPT, Google...), cerca de R$ 549 mil no ano. Sem CNPJ não há como identificar o fornecedor: os nomes vêm escritos de várias formas, às vezes com endereço ou CNPJ no lugar do nome. Esse gasto é real e aparece em `gasto_por_tipo_mes` e `gasto_por_uf_mes`; só não entra no ranking. A conferência soma esse valor de volta |
 # MAGIC | Um CNPJ, um nome | 133 CNPJs aparecem com mais de um nome escrito (`Cia Aérea - TAM`, `TAM`...). Vale o nome mais frequente |
 # MAGIC | Todos os fornecedores, não só o top 20 | a tabela é a resposta inteira; `posicao` serve para quem quer só o topo. E só assim a soma bate com a Silver |
 
@@ -102,7 +102,7 @@ display(spark.table(T_TIPO).where("posicao_no_mes <= 5").orderBy("ano", "mes", "
 
 T_FORN = criar_gold(
     "maiores_fornecedores",
-    "Gasto da cota parlamentar por fornecedor (CNPJ/CPF) no período carregado, sem a telefonia interna da Câmara. Pergunta: quem recebe o dinheiro?",
+    "Gasto da cota parlamentar por fornecedor (CNPJ/CPF) no período carregado, sem os CNPJs fictícios (telefonia interna e fornecedores estrangeiros sem CNPJ). Pergunta: quem recebe o dinheiro?",
     {
         "posicao":             "Posição do fornecedor, do que mais recebeu (1) para o que menos recebeu",
         "cnpj_cpf_fornecedor": "CNPJ ou CPF do fornecedor, só dígitos",
@@ -198,7 +198,7 @@ display(spark.table(T_UF).orderBy("ano", "mes", "posicao_no_mes"))
 # MAGIC %md
 # MAGIC ## 4 · Conferência: a soma da Gold bate com a Silver?
 # MAGIC Cada tabela tem que somar **exatamente** o mesmo `valor_liquido` e o mesmo número de lançamentos que a Silver.
-# MAGIC Na de fornecedores, a parte que ficou fora por decisão (telefonia interna) é somada de volta: a conferência prova
+# MAGIC Na de fornecedores, a parte que ficou fora por decisão (CNPJs fictícios) é somada de volta: a conferência prova
 # MAGIC que **só** ela saiu. `DECIMAL` não arredonda: a diferença tem que ser zero, não "quase zero".
 
 # COMMAND ----------
@@ -211,7 +211,7 @@ conferencia = spark.sql(f"""
       FROM {DESPESAS}
     ),
     gold AS (
-      SELECT 'gasto_por_tipo_mes'   AS tabela, sum(valor_liquido) AS valor, sum(lancamentos) AS lancamentos, false AS sem_telefonia FROM {T_TIPO}
+      SELECT 'gasto_por_tipo_mes'   AS tabela, sum(valor_liquido) AS valor, sum(lancamentos) AS lancamentos, false AS sem_cnpj_ficticio FROM {T_TIPO}
       UNION ALL
       SELECT 'maiores_fornecedores',           sum(valor_liquido),          sum(lancamentos),                true                  FROM {T_FORN}
       UNION ALL
@@ -219,11 +219,11 @@ conferencia = spark.sql(f"""
     )
     SELECT g.tabela,
            g.valor                                                          AS soma_na_gold,
-           CASE WHEN g.sem_telefonia THEN s.valor_fora ELSE 0 END           AS fora_por_decisao,
+           CASE WHEN g.sem_cnpj_ficticio THEN s.valor_fora ELSE 0 END           AS fora_por_decisao,
            s.valor                                                          AS soma_na_silver,
-           g.valor + CASE WHEN g.sem_telefonia THEN s.valor_fora ELSE 0 END - s.valor AS diferenca,
-           g.lancamentos + CASE WHEN g.sem_telefonia THEN s.lancamentos_fora ELSE 0 END = s.lancamentos
-             AND g.valor + CASE WHEN g.sem_telefonia THEN s.valor_fora ELSE 0 END = s.valor AS bate
+           g.valor + CASE WHEN g.sem_cnpj_ficticio THEN s.valor_fora ELSE 0 END - s.valor AS diferenca,
+           g.lancamentos + CASE WHEN g.sem_cnpj_ficticio THEN s.lancamentos_fora ELSE 0 END = s.lancamentos
+             AND g.valor + CASE WHEN g.sem_cnpj_ficticio THEN s.valor_fora ELSE 0 END = s.valor AS bate
     FROM gold g CROSS JOIN silver s
 """)
 display(conferencia)

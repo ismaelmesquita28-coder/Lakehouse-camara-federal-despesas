@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS {SILVER} (
   mes                   INT           NOT NULL COMMENT 'Mês de competência, 1 a 12. Pode ser diferente do mês de data_documento',
   tipo_despesa          STRING        NOT NULL COMMENT 'Categoria da cota, como veio da API (ex.: COMBUSTÍVEIS E LUBRIFICANTES.)',
   tipo_documento        STRING                 COMMENT 'Nota Fiscal, DANFE/DACTE, Recibos/Outros, Despesa no Exterior...',
-  cod_documento         BIGINT                 COMMENT 'Código do documento na Câmara. Nulo quando a API manda 0: despesa sem documento próprio (telefonia)',
+  cod_documento         STRING                 COMMENT 'Código do documento na Câmara: número até jul/2025, GUID nas passagens SIGEPA a partir de ago/2025. Nulo quando a API manda 0: despesa sem documento próprio (telefonia)',
   num_documento         STRING                 COMMENT 'Número do documento fiscal, texto livre (ex.: S.Nº)',
   data_documento        DATE                   COMMENT 'Data de emissão do documento. Nula em telefonia',
   fornecedor            STRING                 COMMENT 'Nome do fornecedor, sem espaços nas pontas',
@@ -110,10 +110,18 @@ display(bronze.groupBy("ano", "mes")
 # MAGIC |---|---|---|
 # MAGIC | `valor_*` | `double` na API | `DECIMAL(12,2)`: dinheiro não é ponto flutuante |
 # MAGIC | `data_documento` | texto `2025-03-10T00:00:00` (passagens: `T12:00:00`) | `DATE`: a hora não quer dizer nada |
-# MAGIC | `cod_documento`, `cod_lote` | `"0"` / `0` quando não existe | `BIGINT`, e **0 vira nulo** |
+# MAGIC | `cod_documento` | número até jul/2025; **GUID** nas passagens SIGEPA a partir de ago/2025; `"0"` quando não existe | `STRING` (a API trocou o formato no meio do ano: ver abaixo), e **0 vira nulo** |
+# MAGIC | `cod_lote` | `0` quando não existe | `BIGINT`, e **0 vira nulo** |
 # MAGIC | `num_ressarcimento` | `""` ou `"0"` quando não existe | nulo |
 # MAGIC | `cnpj_cpf_fornecedor` | texto, às vezes vazio | só dígitos, vazio vira nulo; `tipo_fornecedor` pelo tamanho |
 # MAGIC | `valor_liquido` | `valorLiquido` | **sinal corrigido**: ver a seção 4 |
+# MAGIC
+# MAGIC **`cod_documento` é texto, não número.** Com jan–mar o campo era sempre numérico e o contrato dizia `BIGINT`. A primeira
+# MAGIC execução do ano inteiro (prod) falhou no cast: a partir de **ago/2025** as passagens SIGEPA vêm com um GUID
+# MAGIC (`0018F4FF-D38B-470F-B030-54D8B463F48E`), cerca de 27 mil lançamentos de ago a dez. `try_cast` deixaria esses códigos nulos
+# MAGIC e eles sairiam da chave natural, então o tipo mudou para `STRING`. Como o `id_despesa` é o hash do JSON da chave,
+# MAGIC `2412345` e `"2412345"` dão hashes diferentes: a mudança de tipo exigiu **reconstruir a Silver a partir da Bronze**
+# MAGIC (`DROP TABLE` + Job). É para isso que a Bronze guarda tudo como veio.
 
 # COMMAND ----------
 
@@ -136,7 +144,7 @@ despesas = linhas.select(
     d.mes.cast("int").alias("mes"),
     F.trim(d.tipoDespesa).alias("tipo_despesa"),
     F.trim(d.tipoDocumento).alias("tipo_documento"),
-    nulo_se(d.codDocumento.cast("bigint"), 0).alias("cod_documento"),
+    nulo_se(F.trim(d.codDocumento.cast("string")), "", "0").alias("cod_documento"),
     nulo_se(F.trim(d.numDocumento.cast("string")), "").alias("num_documento"),
     F.to_date(d.dataDocumento.cast("string").substr(1, 10)).alias("data_documento"),
     F.trim(d.nomeFornecedor).alias("fornecedor"),
@@ -262,7 +270,7 @@ display(spark.createDataFrame(decisoes, "decisao string, linhas long, o_que_a_si
 # MAGIC | `data_no_futuro` | 0 linhas: a data mais nova é 2025-06-26, antes da extração. Documento do futuro = data errada | FALHA |
 # MAGIC | `valor_fora_da_faixa` | menor valor −3.912,52 (estorno de passagem), maior 70.000,00 (fretamento de aeronave, real). Faixa = cerca de 2× os extremos: −10 mil a 150 mil, e nunca zero | MARCA |
 # MAGIC | `data_longe_da_competencia` | a data do papel vai de 349 dias **antes** a 89 dias **depois** do mês da cota. Depois do mês é normal (fatura do mês seguinte); mais de 90 dias de distância, para qualquer lado, é suspeito | MARCA |
-# MAGIC | `cnpj_cpf_invalido` | 2.908 linhas com 4 "CNPJs" como `00000000000006`, que não passam no dígito verificador. São telefonia **interna** da Câmara (fornecedor "RAMAL", "CELULAR FUNCIONAL"): gasto real, sem fornecedor de verdade. Ficam, mas a Gold não deve contá-los num ranking de fornecedores | MARCA |
+# MAGIC | `cnpj_cpf_invalido` | 4 "CNPJs" fictícios que não passam no dígito verificador (2.908 linhas em jan–mar; 8.503 no ano): `00000000000001`/`02`/`06` são telefonia **interna** da Câmara ("CELULAR FUNCIONAL", "LINHA DIRETA", "RAMAL"), e `00000000000010` junta fornecedores **estrangeiros** sem CNPJ (Adobe, Zoom, ChatGPT...). Gasto real, sem fornecedor identificável. Ficam, mas a Gold não os conta no ranking de fornecedores | MARCA |
 # MAGIC | `liquido_diferente_de_documento_menos_glosa` | 24 linhas em que o reembolso não é documento − glosa, sem glosa que explique a diferença (ex.: documento de 11.500,00, líquido de 5.750,00, glosa 0). A causa não está no dado: fica marcado | MARCA |
 # MAGIC
 # MAGIC **Regras que parecem óbvias e o dado derrubou** (a "profundidade negativa" deste projeto):
