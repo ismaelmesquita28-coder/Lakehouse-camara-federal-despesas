@@ -1,7 +1,27 @@
-# Lakehouse-camara-federal-despesas
+# Lakehouse - Análise de Despesas da Câmara Federal
 
 Pipeline medalhão no Databricks Free Edition com a API de Dados Abertos da Câmara dos Deputados: da API até
 a Gold, com conferência em cada camada, `MERGE` idempotente e um Job descrito em `databricks.yml`.
+
+## Objetivo
+
+Transformar os dados públicos da cota parlamentar (CEAP), publicados lançamento a lançamento pela Câmara dos
+Deputados, em tabelas confiáveis que mostram para onde vai esse dinheiro: em que é gasto, quem recebe e como o gasto
+se distribui por estado e por partido.
+
+Para isso, o projeto constrói um pipeline de dados com estas metas:
+
+| Meta | Como é atendida |
+|---|---|
+| Guardar o dado como a API entregou | landing e Bronze mantêm cada extração completa, sem sobrescrever |
+| Entregar dados limpos e com regras claras | Silver com schema explícito, chave, versão, escopo e regras de qualidade |
+| Responder a pergunta de negócio | quatro tabelas Gold e um dashboard |
+| Provar que os números estão certos | conferência em cada camada e de ponta a ponta, da API até a Gold |
+| Poder rodar de novo sem duplicar nem perder dados | `MERGE` por chave com versão e prova de idempotência do pipeline inteiro |
+| Rodar em qualquer workspace, sem passos manuais | Databricks Asset Bundle com Job, dashboard e targets `dev` e `prod` |
+
+Fora do escopo: anos anteriores a 2025, outras legislaturas além da 57 (o código aceita, mas não foi executado) e
+análise de irregularidades. As regras de qualidade marcam dados suspeitos; não julgam a despesa.
 
 ## A pergunta
 
@@ -310,6 +330,10 @@ O README e o `.gitignore` ficam fora da busca porque citam essas palavras. O `.g
 - GitHub: https://github.com/ismaelmesquita28-coder/Lakehouse-camara-federal-despesas
 - Git folder no Databricks: `/Workspace/Users/<seu usuário>/Lakehouse-camara-federal-despesas`, ligado a este
   repositório pela conta do GitHub vinculada ao workspace (Settings > Linked accounts).
+
+O nome do projeto aparece no título deste README e no nome do Job. O repositório, a pasta do Git folder, o nome do
+bundle (`lakehouse-camara-federal-despesas`) e a chave do Job (`lakehouse_camara_federal_despesas`) mantêm o nome
+técnico: mudar o nome do bundle muda a pasta de deploy no workspace e criaria um Job novo ao lado do antigo.
 
 O histórico tem um commit por etapa do projeto (estrutura, landing, Bronze, Silver, qualidade, Gold). Para
 atualizar o workspace com o que foi enviado ao GitHub, use Pull no Git folder.
