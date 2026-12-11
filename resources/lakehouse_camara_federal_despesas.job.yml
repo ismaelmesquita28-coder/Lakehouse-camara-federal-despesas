@@ -1,4 +1,4 @@
-# Job medalhão: setup -> Bronze (um tópico por task, em paralelo) -> Silver -> Gold.
+# Job medalhão: setup -> Bronze (um tópico por task, em paralelo) -> Silver -> Gold -> conferência.
 # Serverless: os notebooks declaram environment_version = "6".
 
 resources:
@@ -90,3 +90,12 @@ resources:
             - task_key: silver_filiacao
           notebook_task:
             notebook_path: ../src/03_gold.py
+
+        # ---------- Conferência de ponta a ponta e prova de idempotência (reexecuta Bronze sem extração, Silver e Gold)
+        - task_key: conferencia
+          depends_on:
+            - task_key: gold
+          notebook_task:
+            notebook_path: ../src/04_conferencia.py
+            base_parameters:
+              reexecutar: sim

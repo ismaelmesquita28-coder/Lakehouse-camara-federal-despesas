@@ -123,13 +123,13 @@ T_FORN = criar_gold(
       FROM base GROUP BY ALL
     ),
     principal AS (
-      SELECT cnpj_cpf_fornecedor, max_by(tipo_despesa, valor) AS tipo_despesa_principal
+      SELECT cnpj_cpf_fornecedor, max_by(tipo_despesa, struct(valor, tipo_despesa)) AS tipo_despesa_principal   -- empate: maior nome
       FROM por_tipo GROUP BY cnpj_cpf_fornecedor
     ),
     agregado AS (
       SELECT cnpj_cpf_fornecedor,
              max(tipo_fornecedor)                AS tipo_fornecedor,
-             mode(fornecedor)                    AS fornecedor,
+             mode(fornecedor, true)              AS fornecedor,      -- true: empate resolvido sempre igual
              sum(valor_liquido)                  AS valor_liquido,
              count(*)                            AS lancamentos,
              count(DISTINCT id_deputado)         AS deputados,
