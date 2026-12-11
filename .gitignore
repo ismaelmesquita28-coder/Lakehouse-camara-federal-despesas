@@ -1,3 +1,17 @@
+# Estado local do Databricks CLI (deploy do bundle)
 .databricks/
 __pycache__/
 .venv/
+
+# Credenciais nunca entram no repositório (o projeto não usa nenhuma, mas a regra fica)
+.databrickscfg
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Arquivos temporários de editor
+*.swp
+*.swo
+*~

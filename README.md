@@ -141,6 +141,24 @@ seguro); o Job tem limite de 2 h.
 | dev (jan–mar) | [run 600799801780320](https://dbc-b8936182-5138.cloud.databricks.com/jobs/239664008104320/runs/600799801780320) | 6 de 6 tasks com sucesso na 1ª tentativa, em 6 min 19 s; Gold = Silver = R$ 61.132.345,15 |
 | prod (ano de 2025) | [run 12383784823946](https://dbc-b8936182-5138.cloud.databricks.com/jobs/34184031709909/runs/12383784823946) | falhou na `silver_despesas` (GUID em `codDocumento`); depois da correção, reparada só nas tasks que falharam; Gold = Silver = R$ 264.147.764,15 nos 12 meses |
 
+## Chaves e credenciais
+
+**A API da Câmara não usa chave**: é pública, e o código não manda nenhum cabeçalho de autenticação (`chamar()` em
+`src/01_bronze.py` só envia `Accept: application/json`). A única credencial do projeto é a do **Databricks CLI**,
+que fica no perfil do usuário (`~/.databrickscfg`, criado por `databricks auth login`) e **nunca** dentro do
+repositório. O `databricks.yml` só tem o endereço do workspace, que não é segredo.
+
+Conferência, nos arquivos atuais **e em todas as versões de todos os commits** (uma chave apagada de um arquivo
+continua no histórico):
+
+```bash
+P='dapi[0-9a-f]{20,}|ghp_|github_pat_|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN|password|senha|secret|token|api[_-]?key|authorization|bearer'
+git grep -n -i -E "$P" -- . ':!README.md' ':!.gitignore'                    # arquivos atuais: nenhum resultado
+git log --all -p -- . ':!README.md' ':!.gitignore' | grep -i -E "^[+-].*($P)"  # histórico inteiro: nenhum resultado
+```
+
+O README e o `.gitignore` ficam fora da busca só porque citam essas palavras (esta seção). O `.gitignore` bloqueia `.databrickscfg`, `.env`, chaves (`*.pem`, `*.key`) e a pasta `.databricks/` do CLI.
+
 ## Repositório e Git folder
 
 - GitHub: https://github.com/ismaelmesquita28-coder/Lakehouse-camara-federal-despesas
