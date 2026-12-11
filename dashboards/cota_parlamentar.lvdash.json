@@ -1,0 +1,483 @@
+{
+  "datasets": [
+    {
+      "name": "resumo",
+      "displayName": "Resumo",
+      "queryLines": [
+        "SELECT sum(valor_liquido)                              AS gasto_total,\n",
+        "sum(lancamentos)                                AS lancamentos,\n",
+        "(SELECT count(*) FROM maiores_fornecedores)     AS fornecedores\n",
+        "FROM gasto_por_tipo_mes\n"
+      ]
+    },
+    {
+      "name": "por_mes",
+      "displayName": "Gasto por mês",
+      "queryLines": [
+        "SELECT make_date(ano, mes, 1) AS mes_referencia, sum(valor_liquido) AS gasto\n",
+        "FROM gasto_por_tipo_mes GROUP BY ALL\n"
+      ]
+    },
+    {
+      "name": "por_tipo",
+      "displayName": "Gasto por tipo",
+      "queryLines": [
+        "SELECT trim(TRAILING '.' FROM tipo_despesa) AS tipo_despesa, sum(valor_liquido) AS gasto\n",
+        "FROM gasto_por_tipo_mes GROUP BY ALL\n"
+      ]
+    },
+    {
+      "name": "fornecedores",
+      "displayName": "Maiores fornecedores",
+      "queryLines": [
+        "SELECT fornecedor, valor_liquido AS gasto\n",
+        "FROM maiores_fornecedores WHERE posicao <= 15\n"
+      ]
+    },
+    {
+      "name": "por_uf",
+      "displayName": "Gasto por UF",
+      "queryLines": [
+        "SELECT sigla_uf, round(sum(valor_liquido) / sum(deputados_com_gasto), 2) AS gasto_medio_por_deputado_mes\n",
+        "FROM gasto_por_uf_mes GROUP BY ALL\n"
+      ]
+    },
+    {
+      "name": "por_partido",
+      "displayName": "Gasto por partido",
+      "queryLines": [
+        "SELECT sigla_partido, round(sum(valor_liquido) / sum(deputados_com_gasto), 2) AS gasto_medio_por_deputado_mes\n",
+        "FROM gasto_por_partido_mes GROUP BY ALL\n",
+        "HAVING max(deputados_com_gasto) >= 5\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "visao_geral",
+      "displayName": "Visão geral",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Onde vai o dinheiro da cota parlamentar (CEAP)?\n",
+                "Despesas da Cota para o Exercício da Atividade Parlamentar dos deputados federais, API de Dados Abertos da Câmara. Valores líquidos em R$, com estornos descontados. Gasto médio por deputado = valor dividido pelo número de deputados com gasto em cada mês."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "total",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "resumo",
+                  "fields": [
+                    {
+                      "name": "gasto_total",
+                      "expression": "`gasto_total`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "gasto_total",
+                  "displayName": "Gasto total (R$)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Gasto total (R$)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "lancamentos",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "resumo",
+                  "fields": [
+                    {
+                      "name": "lancamentos",
+                      "expression": "`lancamentos`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "lancamentos",
+                  "displayName": "Lançamentos"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Lançamentos"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "fornecedores",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "resumo",
+                  "fields": [
+                    {
+                      "name": "fornecedores",
+                      "expression": "`fornecedores`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "fornecedores",
+                  "displayName": "Fornecedores com CNPJ/CPF"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Fornecedores com CNPJ/CPF"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "mes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "por_mes",
+                  "fields": [
+                    {
+                      "name": "mes_referencia",
+                      "expression": "`mes_referencia`"
+                    },
+                    {
+                      "name": "gasto",
+                      "expression": "`gasto`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "mes_referencia",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Mês"
+                },
+                "y": {
+                  "fieldName": "gasto",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Gasto (R$)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Gasto por mês"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "tipo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "por_tipo",
+                  "fields": [
+                    {
+                      "name": "tipo_despesa",
+                      "expression": "`tipo_despesa`"
+                    },
+                    {
+                      "name": "gasto",
+                      "expression": "`gasto`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "gasto",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Gasto (R$)"
+                },
+                "y": {
+                  "fieldName": "tipo_despesa",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Tipo de despesa"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Em que se gasta"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 3,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "fornecedor",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "fornecedores",
+                  "fields": [
+                    {
+                      "name": "fornecedor",
+                      "expression": "`fornecedor`"
+                    },
+                    {
+                      "name": "gasto",
+                      "expression": "`gasto`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "gasto",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Gasto (R$)"
+                },
+                "y": {
+                  "fieldName": "fornecedor",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Fornecedor"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Quem recebe (15 maiores)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 10,
+            "width": 3,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "uf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "por_uf",
+                  "fields": [
+                    {
+                      "name": "sigla_uf",
+                      "expression": "`sigla_uf`"
+                    },
+                    {
+                      "name": "gasto_medio_por_deputado_mes",
+                      "expression": "`gasto_medio_por_deputado_mes`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "gasto_medio_por_deputado_mes",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "R$ por deputado/mês"
+                },
+                "y": {
+                  "fieldName": "sigla_uf",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "UF"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Gasto médio por deputado e mês, por UF"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 3,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "partido",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "por_partido",
+                  "fields": [
+                    {
+                      "name": "sigla_partido",
+                      "expression": "`sigla_partido`"
+                    },
+                    {
+                      "name": "gasto_medio_por_deputado_mes",
+                      "expression": "`gasto_medio_por_deputado_mes`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "gasto_medio_por_deputado_mes",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "R$ por deputado/mês"
+                },
+                "y": {
+                  "fieldName": "sigla_partido",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Partido"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Gasto médio por deputado e mês, por partido (5 ou mais deputados)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 18,
+            "width": 3,
+            "height": 10
+          }
+        }
+      ]
+    }
+  ]
+}

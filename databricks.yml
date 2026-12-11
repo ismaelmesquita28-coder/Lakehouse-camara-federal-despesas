@@ -1,6 +1,9 @@
 # Databricks Asset Bundle: Lakehouse-camara-federal-despesas
 # Pergunta: onde vai o dinheiro da cota parlamentar (CEAP)?
 #
+# O workspace vem do perfil do Databricks CLI (databricks auth login --host <url do workspace>);
+# nenhum endereço fica fixo aqui.
+#
 #   databricks bundle validate
 #   databricks bundle deploy -t dev
 #   databricks bundle run -t dev lakehouse_camara_federal_despesas
@@ -25,20 +28,21 @@ variables:
   meses:
     description: Meses a extrair, separados por vírgula (1,2,3) ou "todos"
     default: "1,2,3"
+  warehouse_id:
+    description: SQL warehouse do dashboard, encontrado pelo nome
+    lookup:
+      warehouse: Serverless Starter Warehouse
 
 targets:
   dev:
     mode: development
     default: true
-    workspace:
-      host: https://dbc-b8936182-5138.cloud.databricks.com
     variables:
       catalogo: camara_dev     # dev nunca escreve nas tabelas de prod
 
   prod:
     mode: production
     workspace:
-      host: https://dbc-b8936182-5138.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalogo: camara

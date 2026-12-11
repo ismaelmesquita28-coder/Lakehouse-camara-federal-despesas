@@ -1,0 +1,9 @@
+# Dashboard AI/BI com as perguntas da Gold. As consultas usam o catálogo do target e o schema gold.
+resources:
+  dashboards:
+    cota_parlamentar:
+      display_name: Cota parlamentar (CEAP)
+      file_path: ../dashboards/cota_parlamentar.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalogo}
+      dataset_schema: gold
