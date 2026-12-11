@@ -42,6 +42,8 @@ targets:
 
   prod:
     mode: production
+    git:
+      branch: main             # o deploy do prod só é aceito a partir da main
     workspace:
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
