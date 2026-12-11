@@ -106,6 +106,7 @@ flowchart TB
 | Landing + Bronze | `src/01_bronze.py`: um notebook; o widget `topico` define endpoint, pasta e tabela | mês gravado inteiro ou não gravado; cada arquivo relido e conferido contra o `X-Total-Count` da API; Bronze conferida contra a landing |
 | Silver | `src/02_silver_deputados.py`, `src/02_silver_despesas.py`, `src/02_silver_filiacao.py` | `CREATE TABLE` com schema explícito e `COMMENT` em toda coluna; escopo escrito com contagens; regras de qualidade; `MERGE` executado duas vezes, e o 2º não altera nenhuma linha; Silver conferida contra a Bronze |
 | Gold | `src/03_gold.py` | `CREATE OR REPLACE`; `COMMENT` na tabela e em toda coluna; soma e número de lançamentos conferidos contra a Silver, no total e mês a mês, com diferença zero |
+| Conferência | `src/04_conferencia.py` | conferência de ponta a ponta (API até Gold) e prova de idempotência do pipeline inteiro (ver [Conferência e idempotência](#conferência-e-idempotência)) |
 
 ## Grão, chave, versão e escopo
 
@@ -133,6 +134,64 @@ Qualidade (`silver.despesas`): 4 regras interrompem o Job (chave nula ou repetid
 maior que o documento, data no futuro), todas com 0 linhas. Outras 4 marcam a linha em `dq_alertas` (valor fora da
 faixa, data longe da competência, CNPJ/CPF inválido, líquido diferente de documento menos glosa). A contagem e a
 justificativa de cada regra estão na seção 4.1 do notebook.
+
+## Conferência e idempotência
+
+### Conferência em cada camada
+
+| Camada | Onde | O que confere | Resultado no dev (jan a mar) |
+|---|---|---|---|
+| setup | `00_setup.py`, seção 2 | catálogo, 3 schemas e 2 volumes existem, com o `COMMENT` esperado (`information_schema`) | 6 de 6 objetos |
+| Landing | `01_bronze.py`, seção 5.1 | cada arquivo relido tem o número de itens que o `X-Total-Count` da API informou | todos batem |
+| Bronze | `01_bronze.py`, seção 7; `04_conferencia.py`, seção 1 | o total da API bate com os itens de cada linha; todo arquivo da landing virou exatamente uma linha | 48 arquivos, 48 linhas, nenhum sobrando |
+| Silver | `02_silver_*.py`, última seção | linhas e chaves únicas batem com a extração mais recente da Bronze; regras de qualidade | despesas: 54.573 = Bronze; deputados: 857 pares (deputado, partido); filiação: 5.104 eventos em 1.289 períodos |
+| Gold | `03_gold.py`, seção 5 | soma e lançamentos de cada tabela batem com a Silver, no total e mês a mês | diferença zero nas 4 tabelas |
+| Ponta a ponta | `04_conferencia.py`, seção 2 | o número da API chega igual à Bronze, à Silver e às 3 tabelas Gold mensais; o valor da Silver chega igual à Gold | todos os meses e tópicos batem |
+
+Cascata das despesas no dev (`04_conferencia.py`, seção 2):
+
+| Mês | API | Bronze | Silver | Gold tipo | Gold UF | Gold partido | Valor Silver | Valor Gold |
+|---|---|---|---|---|---|---|---|---|
+| 2025-01 | 13.948 | 13.948 | 13.948 | 13.948 | 13.948 | 13.948 | 17.901.508,94 | 17.901.508,94 |
+| 2025-02 | 20.398 | 20.398 | 20.398 | 20.398 | 20.398 | 20.398 | 21.640.116,52 | 21.640.116,52 |
+| 2025-03 | 20.227 | 20.227 | 20.227 | 20.227 | 20.227 | 20.227 | 21.590.719,69 | 21.590.719,69 |
+
+Deputados: a API informa 879 itens, a Bronze tem 879, e a Silver tem 857, igual ao número de pares (deputado, partido)
+distintos da Bronze. Histórico: a API informa 6.906 eventos, a Bronze tem 6.906, e a Silver soma 5.104, igual aos
+eventos com partido e data, sem os registros de início de legislatura.
+
+### Prova de idempotência
+
+A idempotência é provada em três níveis. Todos interrompem o Job se falharem.
+
+| Nível | Como | Esperado | Resultado |
+|---|---|---|---|
+| `MERGE` | cada Silver aplica o mesmo `MERGE` duas vezes seguidas | o 2º não insere, atualiza nem apaga nenhuma linha | 0 linhas nas 3 Silver |
+| Nova extração | cada execução do Job extrai de novo e grava um arquivo novo na landing | a Bronze ganha uma versão; a Silver só muda se a Câmara mudou o dado | prod: o 1º `MERGE` de despesas alterou 0 das 235.725 linhas |
+| Pipeline inteiro | `04_conferencia.py` fotografa as 10 tabelas, executa de novo a Bronze (sem extração), as 3 Silver e a Gold, e fotografa outra vez | mesmas linhas e mesmo checksum do conteúdo em todas; 0 linhas inseridas, atualizadas ou apagadas na Bronze e na Silver | 10 de 10 tabelas iguais |
+
+O checksum é a soma do `xxhash64` de cada linha inteira, então não depende da ordem das linhas. A Gold é recriada
+por `CREATE OR REPLACE` e ganha uma versão Delta nova; por isso, para ela, a prova é o conteúdo igual. Para isso a
+Gold precisa ser determinística: o nome do fornecedor usa `mode(fornecedor, true)` e o tipo principal usa
+`max_by` com desempate pelo nome, para que um empate dê sempre o mesmo resultado.
+
+Prova do pipeline inteiro no dev ([run 369779977047982](https://dbc-b8936182-5138.cloud.databricks.com/jobs/239664008104320/runs/369779977047982), task `conferencia`):
+
+| Tabela | Linhas antes | Linhas depois | Mesmo conteúdo | Versão Delta antes, depois | Linhas alteradas |
+|---|---|---|---|---|---|
+| `bronze.deputados_raw` | 16 | 16 | sim | 25, 26 | 0 |
+| `bronze.despesas_raw` | 29 | 29 | sim | 25, 26 | 0 |
+| `bronze.historico_raw` | 3 | 3 | sim | 6, 7 | 0 |
+| `silver.deputados` | 857 | 857 | sim | 24, 26 | 0 |
+| `silver.despesas` | 54.573 | 54.573 | sim | 10, 12 | 0 |
+| `silver.filiacao_partidaria` | 1.289 | 1.289 | sim | 6, 8 | 0 |
+| `gold.gasto_por_tipo_mes` | 54 | 54 | sim | 79, 89 | recriada |
+| `gold.maiores_fornecedores` | 9.817 | 9.817 | sim | 95, 107 | recriada |
+| `gold.gasto_por_uf_mes` | 81 | 81 | sim | 71, 80 | recriada |
+| `gold.gasto_por_partido_mes` | 63 | 63 | sim | 29, 39 | recriada |
+
+As versões novas vêm do `COMMENT ON TABLE` da Bronze e dos dois `MERGE` de cada Silver: o histórico Delta registra
+a operação mesmo quando nenhuma linha é gravada.
 
 ## Decisões
 
@@ -179,16 +238,20 @@ flowchart LR
     silver_deputados --> gold
     silver_despesas --> gold
     silver_filiacao --> gold
+    gold --> conferencia
 ```
 
 | Onde | Parâmetro | Para quê |
 |---|---|---|
 | Job | `catalogo`, `legislatura`, `ano`, `meses` | valem para todas as tasks; vêm das variáveis do bundle (dev usa `camara_dev` e `1,2,3`, prod usa `camara` e `todos`) |
 | Task `bronze_*` | `topico` (`deputados` / `despesas` / `historico`), `extrair` | o mesmo notebook `01_bronze.py` vira três tasks |
+| Task `conferencia` | `reexecutar` (`sim` / `nao`) | `nao` faz só a conferência, sem a prova de idempotência |
 
 `silver_despesas` e `silver_filiacao` esperam também `silver_deputados`, porque as regras de qualidade conferem que
 todo deputado da despesa tem cadastro e que todo deputado tem ao menos um período de filiação. As tasks de Bronze
 tentam de novo até 2 vezes (a API às vezes oscila, e tentar de novo é seguro); o Job tem limite de 2 h.
+`conferencia` roda por último e executa de novo Bronze, Silver e Gold para provar a idempotência; no dev leva
+cerca de 5 minutos.
 
 ### Execução de referência
 
