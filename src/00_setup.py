@@ -4,15 +4,15 @@
 # environment_version = "6"
 # ///
 # MAGIC %md
-# MAGIC # 00_setup · catálogo, camadas e volumes
+# MAGIC # 00_setup: catálogo, schemas e volumes
 # MAGIC
 # MAGIC | | |
 # MAGIC |---|---|
-# MAGIC | **Parâmetro** | `catalogo` (`camara_dev` no target dev, `camara` no prod) |
-# MAGIC | **Cria** | o catálogo, os schemas `bronze` · `silver` · `gold` e os volumes `bronze.landing` e `bronze.checkpoints`, todos com `COMMENT` |
-# MAGIC | **Regra** | só `IF NOT EXISTS`: rodar de novo não muda nada. No fim, confere que tudo existe, ou falha o Job |
+# MAGIC | Parâmetro | `catalogo` (`camara_dev` no target dev, `camara` no prod) |
+# MAGIC | Cria | o catálogo, os schemas `bronze`, `silver` e `gold` e os volumes `bronze.landing` e `bronze.checkpoints`, todos com `COMMENT` |
+# MAGIC | Regra | `IF NOT EXISTS` em tudo; uma nova execução não altera nada. No final, confere os objetos criados |
 # MAGIC
-# MAGIC O catálogo é parâmetro para que **dev e prod nunca escrevam nas mesmas tabelas**: quem decide é o `databricks.yml`.
+# MAGIC O catálogo é parâmetro para que dev e prod não gravem nas mesmas tabelas. O valor vem do `databricks.yml`.
 
 # COMMAND ----------
 
@@ -36,9 +36,9 @@ VOLUMES = {
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1 · Criar
-# MAGIC `CREATE ... IF NOT EXISTS ... COMMENT` não muda o comentário de um objeto que já existe, então o `COMMENT ON` vem
-# MAGIC depois: o texto do notebook é sempre o que vale.
+# MAGIC ## 1. Criação
+# MAGIC `CREATE ... IF NOT EXISTS` não altera o comentário de um objeto existente, por isso o `COMMENT ON` é executado
+# MAGIC em seguida.
 
 # COMMAND ----------
 
@@ -60,8 +60,8 @@ for comando in comandos:
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 2 · Conferência
-# MAGIC Lê o `information_schema` do catálogo: cada schema e volume tem que existir e ter o comentário esperado.
+# MAGIC ## 2. Conferência
+# MAGIC Consulta o `information_schema`: cada objeto deve existir e ter o comentário esperado.
 
 # COMMAND ----------
 

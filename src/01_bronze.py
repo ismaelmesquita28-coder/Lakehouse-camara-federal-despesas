@@ -4,33 +4,33 @@
 # environment_version = "6"
 # ///
 # MAGIC %md
-# MAGIC # 01_bronze · da API da Câmara até a Bronze
+# MAGIC # 01_bronze: extração da API e carga na Bronze
 # MAGIC
 # MAGIC | | |
 # MAGIC |---|---|
-# MAGIC | **Parâmetros** | `catalogo` · `topico` (`deputados` ou `despesas`) · `legislatura` · `ano` · `meses` (`1,2,3` ou `todos`) · `extrair` (`sim`/`nao`) |
-# MAGIC | **Entra** | API de Dados Abertos da Câmara: `/deputados` e `/deputados/{id}/despesas` |
-# MAGIC | **Sai** | `landing/<topico>/...json` e `<catalogo>.bronze.<topico>_raw` |
-# MAGIC | **Memória** | `checkpoints/<topico>`: um checkpoint por tópico |
-# MAGIC | **Regra** | **um notebook de Bronze para todos os tópicos.** Tudo o que muda de um tópico para outro mora **só** no dicionário `TOPICOS`. Tópico novo = entrada nova em `TOPICOS`, nunca um notebook copiado nem um `if` novo |
+# MAGIC | Parâmetros | `catalogo`, `topico` (`deputados` ou `despesas`), `legislatura`, `ano`, `meses` (`1,2,3` ou `todos`), `extrair` (`sim`/`nao`) |
+# MAGIC | Entrada | API de Dados Abertos da Câmara: `/deputados` e `/deputados/{id}/despesas` |
+# MAGIC | Saída | `landing/<topico>/...json` e `<catalogo>.bronze.<topico>_raw` |
+# MAGIC | Checkpoint | `checkpoints/<topico>`, um por tópico |
+# MAGIC | Regra | um notebook para todos os tópicos. O que muda entre tópicos fica no dicionário `TOPICOS`; um tópico novo é uma entrada nova nele |
 # MAGIC
-# MAGIC A Bronze guarda **como veio**. Nome de campo, tipo, duplicata e sinal do valor são problema da Silver.
+# MAGIC A Bronze guarda o dado como veio. Nomes de campo, tipos, duplicatas e sinal de valor são tratados na Silver.
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1 · O contrato da API (testado em dez/2026)
+# MAGIC ## 1. Comportamento da API (verificado em dez/2026)
 # MAGIC
-# MAGIC | | O que a API faz | O que a gente decide |
+# MAGIC | | Comportamento | Tratamento |
 # MAGIC |---|---|---|
-# MAGIC | Autenticação | nenhuma | — |
-# MAGIC | Paginação | `itens` + `pagina`; o corpo traz `links` com `next` enquanto houver página, e o cabeçalho `X-Total-Count` diz o total. **Pegadinha:** com exatamente 100 itens vem um `next` para uma página vazia, que responde `X-Total-Count: 0` | seguir o `next` até uma página vazia ou sem `next`, e **conferir** o que veio contra o `X-Total-Count` **da primeira página** |
-# MAGIC | `/deputados?idLegislatura=57` | 879 linhas, não 513: **o mesmo deputado aparece uma vez por partido** em que esteve | a Bronze guarda as 879; a Silver decide o que é "o partido do deputado" |
-# MAGIC | `/deputados/{id}/despesas` sem `ano` | só os últimos meses | sempre pedir com `ano` **e** `mes` |
-# MAGIC | Despesas **por deputado** | não existe "todas as despesas do mês" | um mês = 1 chamada por deputado (centenas). Paralelismo pequeno + nova tentativa em 429/5xx |
-# MAGIC | `codDocumento` | **não é único**: telefonia vem com `"0"` e `dataDocumento` nulo | a Silver precisa de outra chave |
-# MAGIC | `valorLiquido` | vem **negativo** na maior parte das linhas (jan/2025: ~80%), com `valorDocumento` positivo | a Bronze guarda como veio; a Silver investiga e decide |
-# MAGIC | Despesas mudam depois | reembolso, glosa e correção chegam semanas depois | cada extração vira um **arquivo novo** (`<carimbo>.json`): a Bronze guarda todas as versões |
+# MAGIC | Autenticação | nenhuma | - |
+# MAGIC | Paginação | parâmetros `itens` e `pagina`; o corpo traz o link `next` enquanto houver página e o cabeçalho `X-Total-Count` traz o total. Com exatamente 100 itens, o `next` aponta para uma página vazia que responde `X-Total-Count: 0` | seguir o `next` até uma página vazia ou sem `next` e conferir o total contra o `X-Total-Count` da primeira página |
+# MAGIC | `/deputados?idLegislatura=57` | 879 linhas para 649 deputados: quem trocou de partido aparece uma vez por partido | a Bronze guarda as 879 linhas; a Silver define o grão |
+# MAGIC | `/deputados/{id}/despesas` sem `ano` | só os últimos meses | sempre informar `ano` e `mes` |
+# MAGIC | Despesas por deputado | não há endpoint com todas as despesas do mês | uma chamada por deputado e mês, 6 em paralelo, com nova tentativa em 429/5xx |
+# MAGIC | `codDocumento` | não é único: a telefonia vem com `"0"` e `dataDocumento` nulo | a Silver usa uma chave composta |
+# MAGIC | `valorLiquido` | negativo na maior parte das linhas (jan/2025: cerca de 80%), com `valorDocumento` positivo | a Bronze guarda como veio; a Silver corrige o sinal |
+# MAGIC | Correções posteriores | reembolso, glosa e correções chegam semanas depois | cada extração gera um arquivo novo (`<carimbo>.json`) e a Bronze guarda todas as versões |
 
 # COMMAND ----------
 
@@ -45,15 +45,14 @@ from pyspark.sql import functions as F
 
 API      = "https://dadosabertos.camara.leg.br/api/v2"
 ITENS    = 100         # por página
-PARALELO = 6           # chamadas simultâneas: educado com a API, rápido o bastante
+PARALELO = 6           # chamadas simultâneas
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 2 · Funções de extração e de contagem
-# MAGIC Genéricas (`chamar`, `paginar`, `gravar`) e uma de extrair + uma de contar **por tópico**. Elas leem
-# MAGIC `LANDING`, `CARIMBO`, `LEGISLATURA`, `ANO` e `MESES` só quando são chamadas, depois dos widgets: nenhuma
-# MAGIC monta caminho por conta própria.
+# MAGIC ## 2. Funções de extração e contagem
+# MAGIC Funções genéricas (`chamar`, `paginar`, `gravar`) e, para cada tópico, uma de extração e uma de contagem.
+# MAGIC `LANDING`, `CARIMBO`, `LEGISLATURA`, `ANO` e `MESES` são definidos na seção 4, antes de qualquer chamada.
 
 # COMMAND ----------
 
@@ -73,7 +72,7 @@ def chamar(caminho, params, tentativas=6):
             continue
         r.raise_for_status()
         return r
-    raise Exception(f"/{caminho} {params}: desisti depois de {tentativas} tentativas")
+    raise Exception(f"/{caminho} {params}: falhou após {tentativas} tentativas")
 
 
 def paginar(caminho, params):
@@ -99,7 +98,7 @@ def paginar(caminho, params):
 
 
 def gravar(pasta, conteudo):
-    """Grava em <LANDING>/<pasta>/<CARIMBO>.json. A pasta vem do TOPICOS, o resto do parâmetro."""
+    """Grava em <LANDING>/<pasta>/<CARIMBO>.json."""
     destino = f"{LANDING}/{pasta}/{CARIMBO}.json"
     os.makedirs(os.path.dirname(destino), exist_ok=True)
     with open(destino, "w", encoding="utf-8") as f:
@@ -115,8 +114,8 @@ def deputados_da_legislatura():
 
 def extrair_deputados():
     dados, total = deputados_da_legislatura()
-    print(f"✓ legislatura {LEGISLATURA}: {total} linhas, {len({d['id'] for d in dados})} deputados distintos")
-    # legislatura/ano/mes ficam só no caminho: viram coluna de partição no Auto Loader
+    print(f"legislatura {LEGISLATURA}: {total} linhas, {len({d['id'] for d in dados})} deputados distintos")
+    # legislatura, ano e mes ficam no caminho e viram colunas de partição no Auto Loader
     gravar(pasta_de("deputados"), {"extraido_em": CARIMBO, "total_api": total, "dados": dados})
 
 
@@ -142,7 +141,7 @@ def extrair_despesas_mes(ids, mes):
             except Exception as erro:
                 falhas.append((futuros[futuro], str(erro)))
 
-    # Mês incompleto não vai para a landing: um arquivo é a foto INTEIRA do mês, ou não existe.
+    # Mês com falha não é gravado: cada arquivo contém o mês completo.
     if falhas:
         raise Exception(f"{ANO}-{mes:02d}: {len(falhas)} deputado(s) falharam, mês não gravado: {falhas[:5]}")
 
@@ -160,16 +159,16 @@ def extrair_despesas():
         inicio = time.time()
         try:
             n = extrair_despesas_mes(ids, mes)
-            print(f"✓ {ANO}-{mes:02d}  {n:>7,} despesas  ({time.time() - inicio:.0f}s)".replace(",", "."))
+            print(f"{ANO}-{mes:02d}  {n:>7,} despesas  ({time.time() - inicio:.0f}s)".replace(",", "."))
         except Exception as erro:
             falhas.append(f"{ANO}-{mes:02d}")
-            print(f"✗ {ANO}-{mes:02d}  {erro}")
+            print(f"falha em {ANO}-{mes:02d}: {erro}")
     if falhas:
         raise Exception(f"mês(es) com falha: {falhas}")
 
 
 def contar_despesas(conteudo):
-    """(diz_a_api, veio, bate) de um arquivo de despesas da landing: soma por deputado e confere cada um."""
+    """(diz_a_api, veio, bate) de um arquivo de despesas da landing, somando e conferindo cada deputado."""
     regs = conteudo["registros"]
     diz  = sum(r["total_api"] for r in regs)
     veio = sum(len(r["dados"]) for r in regs)
@@ -179,17 +178,17 @@ def contar_despesas(conteudo):
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 3 · `TOPICOS`: o único lugar que sabe a diferença entre um tópico e outro
+# MAGIC ## 3. `TOPICOS`: configuração por tópico
 # MAGIC
-# MAGIC | Chave | Para que serve |
+# MAGIC | Chave | Uso |
 # MAGIC |---|---|
 # MAGIC | `descricao` | `COMMENT` da tabela Bronze |
-# MAGIC | `endpoint` | documentação: o que é chamado na API |
-# MAGIC | `pasta` | molde da subpasta da landing, preenchido com os parâmetros |
-# MAGIC | `particao` | as chaves da `pasta`, que o Auto Loader vira coluna |
+# MAGIC | `endpoint` | endpoint chamado (documentação) |
+# MAGIC | `pasta` | modelo da subpasta da landing, preenchido com os parâmetros |
+# MAGIC | `particao` | chaves da `pasta` que o Auto Loader transforma em coluna |
 # MAGIC | `extrair` | função que chama a API e grava na landing |
 # MAGIC | `contar` | função que lê um arquivo da landing e devolve `(diz_a_api, veio, bate)` |
-# MAGIC | `conferir_bronze` | SQL que faz a mesma conta na tabela Bronze |
+# MAGIC | `conferir_bronze` | SQL que faz a mesma contagem na tabela Bronze |
 
 # COMMAND ----------
 
@@ -230,26 +229,26 @@ TOPICOS = {
 
 
 def pasta_de(topico, mes=None):
-    """Subpasta da landing para os parâmetros desta execução, a partir do molde em TOPICOS."""
+    """Subpasta da landing para os parâmetros desta execução."""
     return TOPICOS[topico]["pasta"].format(legislatura=LEGISLATURA, ano=ANO, mes=mes or 0)
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 4 · Parâmetros: a fatia da API
+# MAGIC ## 4. Parâmetros
 # MAGIC
-# MAGIC | Parâmetro | O que muda | Por que é parâmetro |
+# MAGIC | Parâmetro | Define | Uso |
 # MAGIC |---|---|---|
-# MAGIC | `catalogo` | onde tudo é gravado | dev (`camara_dev`) e prod (`camara`) separados, decidido no `databricks.yml` |
-# MAGIC | `topico` | endpoint, landing, checkpoint e tabela: **tudo sai dele** | o mesmo notebook roda duas vezes em paralelo no Job, uma por tópico |
-# MAGIC | `legislatura` | de quais deputados (e de quem são as despesas) | a próxima legislatura é rodar com `58`, sem mexer no código |
-# MAGIC | `ano`, `meses` | a janela das despesas | trazer outro período é rodar com outro valor |
-# MAGIC | `extrair` | chamar a API ou só carregar a landing | reprocessar a Bronze sem baixar de novo, ou rodar com a API fora do ar |
+# MAGIC | `catalogo` | catálogo de destino | `camara_dev` no dev e `camara` no prod, definido no `databricks.yml` |
+# MAGIC | `topico` | endpoint, pasta da landing, checkpoint e tabela | o Job executa o notebook uma vez por tópico, em paralelo |
+# MAGIC | `legislatura` | deputados extraídos | outra legislatura não exige mudança no código |
+# MAGIC | `ano`, `meses` | período das despesas | idem |
+# MAGIC | `extrair` | chamar a API ou só carregar a landing | reprocessar a Bronze sem nova extração |
 # MAGIC
-# MAGIC Quem vence: `parâmetro do Job` **>** `base_parameters` da task **>** default do widget.
+# MAGIC Precedência: parâmetro do Job > `base_parameters` da task > valor padrão do widget.
 # MAGIC
-# MAGIC **Ninguém escolhe caminho nem tabela à mão:** `LANDING`, `CKPT` e `TABELA` são montados aqui, só a partir de
-# MAGIC `catalogo` + `topico`, e a subpasta sai do molde `pasta` do `TOPICOS`. Parâmetro inválido para antes de chamar a API.
+# MAGIC `LANDING`, `CKPT` e `TABELA` são derivados de `catalogo` e `topico`; a subpasta vem do campo `pasta` do `TOPICOS`.
+# MAGIC Parâmetros inválidos interrompem a execução antes da extração.
 
 # COMMAND ----------
 
@@ -268,7 +267,7 @@ _meses      = dbutils.widgets.get("meses").strip().lower()
 MESES       = list(range(1, 13)) if _meses == "todos" else sorted({int(m) for m in _meses.split(",") if m.strip()})
 EXTRAIR     = dbutils.widgets.get("extrair") == "sim"
 
-# Parâmetro errado para aqui, e não no meio da extração
+# Validação dos parâmetros antes da extração
 assert TOPICO in TOPICOS, f"topico '{TOPICO}' não existe em TOPICOS: {list(TOPICOS)}"
 assert CATALOGO.replace("_", "").isalnum(), f"catalogo inválido: '{CATALOGO}'"
 assert 1 <= LEGISLATURA <= 99, f"legislatura inválida: {LEGISLATURA}"
@@ -277,7 +276,7 @@ assert MESES and all(1 <= m <= 12 for m in MESES), f"meses inválidos: '{_meses}
 
 cfg     = TOPICOS[TOPICO]
 LANDING = f"/Volumes/{CATALOGO}/bronze/landing/{TOPICO}"
-CKPT    = f"/Volumes/{CATALOGO}/bronze/checkpoints/{TOPICO}"   # um checkpoint POR TÓPICO
+CKPT    = f"/Volumes/{CATALOGO}/bronze/checkpoints/{TOPICO}"   # um checkpoint por tópico
 TABELA  = f"{CATALOGO}.bronze.{TOPICO}_raw"
 CARIMBO = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")  # nome do arquivo desta extração
 
@@ -292,7 +291,7 @@ display(spark.createDataFrame([
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 5 · Extração: API → landing
+# MAGIC ## 5. Extração: API para landing
 
 # COMMAND ----------
 
@@ -304,18 +303,17 @@ else:
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 5.1 · Conferência da landing: o arquivo gravado tem o que a API disse que tinha?
+# MAGIC ## 5.1. Conferência da landing
 # MAGIC
-# MAGIC A conferência em memória (`paginar`) prova que **vieram** todas as linhas. Esta prova que elas **foram
-# MAGIC gravadas**: relê cada arquivo do volume e compara com o total que a API informou na hora da extração
-# MAGIC (`X-Total-Count`, guardado no próprio arquivo como `total_api`).
+# MAGIC A função `paginar` confere o total durante a extração. Esta etapa relê cada arquivo gravado no volume e compara
+# MAGIC com o total informado pela API (`X-Total-Count`, salvo no arquivo como `total_api`).
 # MAGIC
-# MAGIC | Tópico | A API informa | A gente conta no arquivo |
+# MAGIC | Tópico | Total da API | Contagem no arquivo |
 # MAGIC |---|---|---|
 # MAGIC | `deputados` | `X-Total-Count` de `/deputados` | `len(dados)` |
-# MAGIC | `despesas` | `X-Total-Count` de **cada deputado**, somado no mês | `len(dados)` de cada deputado, somado; e quantos deputados vieram |
+# MAGIC | `despesas` | `X-Total-Count` de cada deputado, somado no mês | `len(dados)` de cada deputado, somado, e número de deputados |
 # MAGIC
-# MAGIC Arquivo que não bate **para o Job aqui**, antes de chegar à Bronze.
+# MAGIC Se algum arquivo divergir, o Job falha nesta etapa.
 
 # COMMAND ----------
 
@@ -347,10 +345,10 @@ assert not nao_batem, f"arquivo(s) da landing não batem com a API: {nao_batem}"
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 6 · Carga: landing → Bronze (Auto Loader)
-# MAGIC Cada arquivo da landing vira **uma linha** na Bronze, com o JSON inteiro. O Auto Loader lembra, pelo
-# MAGIC checkpoint, quais arquivos já leu: rodar de novo sem extração nova não grava nada. Como cada extração tem
-# MAGIC nome próprio (`<carimbo>.json`), extrair o mesmo mês de novo **acrescenta** uma versão, não sobrescreve.
+# MAGIC ## 6. Carga: landing para Bronze (Auto Loader)
+# MAGIC Cada arquivo da landing vira uma linha na Bronze, com o JSON completo. O checkpoint registra os arquivos já lidos,
+# MAGIC então uma execução sem extração nova não grava nada. Como cada extração tem nome próprio (`<carimbo>.json`),
+# MAGIC extrair o mesmo mês de novo acrescenta uma versão em vez de sobrescrever.
 
 # COMMAND ----------
 
@@ -381,7 +379,7 @@ spark.sql(f"COMMENT ON TABLE {TABELA} IS '{cfg['descricao']}'")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 7 · Conferência da Bronze: o que a API disse que tinha é o que está na tabela?
+# MAGIC ## 7. Conferência da Bronze contra a API
 
 # COMMAND ----------
 

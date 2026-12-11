@@ -4,26 +4,25 @@
 # environment_version = "6"
 # ///
 # MAGIC %md
-# MAGIC # 02_silver_deputados · da Bronze para a Silver, com contrato
+# MAGIC # 02_silver_deputados: Bronze para Silver
 # MAGIC
 # MAGIC | | |
 # MAGIC |---|---|
-# MAGIC | **Parâmetro** | `catalogo` |
-# MAGIC | **Entra** | `<catalogo>.bronze.deputados_raw` · 1 linha = 1 extração de 1 legislatura |
-# MAGIC | **Sai** | `<catalogo>.silver.deputados` · **1 linha = 1 deputado em 1 partido, numa legislatura** |
-# MAGIC | **Chave** | `(legislatura, id_deputado, sigla_partido)` |
-# MAGIC | **Versão** | `_extraido_em` |
-# MAGIC | **Regra** | `MERGE` por chave com condição de versão; o segundo `MERGE` mexe em **0 linhas** |
+# MAGIC | Parâmetro | `catalogo` |
+# MAGIC | Entrada | `<catalogo>.bronze.deputados_raw`: 1 linha = 1 extração de 1 legislatura |
+# MAGIC | Saída | `<catalogo>.silver.deputados`: 1 linha = 1 deputado em 1 partido, numa legislatura |
+# MAGIC | Chave | `(legislatura, id_deputado, sigla_partido)` |
+# MAGIC | Versão | `_extraido_em` |
+# MAGIC | Regra | `MERGE` por chave com condição de versão; o segundo `MERGE` não altera nenhuma linha |
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 0 · O contrato
+# MAGIC ## 0. Contrato
 # MAGIC
-# MAGIC **Por que o grão não é "1 linha por deputado":** a lista `/deputados?idLegislatura=57` traz 879 linhas para 648
-# MAGIC deputados, porque quem trocou de partido aparece uma vez **por partido**, e a lista não diz quando a troca
-# MAGIC aconteceu. Escolher um partido aqui seria inventar um dado. A Silver guarda o que a API sabe; a Gold decide como
-# MAGIC atribuir o gasto a partido (e escreve a decisão).
+# MAGIC O grão não é "1 linha por deputado": a lista `/deputados?idLegislatura=57` traz 879 linhas para 649 deputados,
+# MAGIC porque quem trocou de partido aparece uma vez por partido, sem a data da troca. Escolher um partido seria inventar
+# MAGIC o dado. Por isso a Gold não calcula gasto por partido.
 
 # COMMAND ----------
 
@@ -57,8 +56,8 @@ COLUNAS = spark.table(SILVER).columns
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1 · Versão, grão e tipo
-# MAGIC A foto mais nova de cada legislatura, explodida em uma linha por deputado-partido.
+# MAGIC ## 1. Versão, grão e tipos
+# MAGIC Usa a extração mais recente de cada legislatura, com uma linha por deputado e partido.
 
 # COMMAND ----------
 
@@ -85,7 +84,7 @@ linhas = (fotos
         F.col("_source_file").alias("_arquivo_origem"),
     ))
 
-# Linha repetida idêntica (mesmo deputado, mesmo partido, duas vezes): fica uma
+# Linhas idênticas repetidas (mesmo deputado e partido): mantém uma
 chave = ["legislatura", "id_deputado", "sigla_partido"]
 unicas = (linhas
     .withColumn("_r", F.row_number().over(Window.partitionBy(*chave).orderBy("nome", "sigla_uf")))
@@ -102,7 +101,7 @@ origem = (unicas
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 2 · Escopo, com a contagem
+# MAGIC ## 2. Escopo
 
 # COMMAND ----------
 
@@ -112,9 +111,9 @@ n_deps   = origem.select("legislatura", "id_deputado").distinct().count()
 n_troca  = origem.where("partidos_na_legislatura > 1").select("id_deputado").distinct().count()
 
 display(spark.createDataFrame([
-    ("linhas na foto mais nova",                      n_linhas,             "ficam todas"),
-    ("extrações antigas da mesma legislatura",       bronze.count() - fotos.count(), "ignoradas: vale a mais nova. Ficam na Bronze"),
-    ("linhas repetidas idênticas (mesmo partido)",   n_linhas - n_unicas,  "fica uma"),
+    ("linhas na extração mais recente",               n_linhas,             "mantidas"),
+    ("extrações antigas da mesma legislatura",       bronze.count() - fotos.count(), "ignoradas na Silver; continuam na Bronze"),
+    ("linhas repetidas idênticas (mesmo partido)",   n_linhas - n_unicas,  "mantida uma"),
     ("deputados distintos",                          n_deps,               "uma linha por partido de cada um"),
     ("deputados que trocaram de partido",            n_troca,              "uma linha por partido, partidos_na_legislatura > 1"),
 ], "decisao string, linhas long, o_que_a_silver_faz string"))
@@ -122,7 +121,7 @@ display(spark.createDataFrame([
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 3 · MERGE por chave com condição de versão, duas vezes
+# MAGIC ## 3. MERGE por chave com condição de versão (executado duas vezes)
 
 # COMMAND ----------
 
@@ -148,7 +147,7 @@ assert segundo.num_affected_rows == 0, f"o 2º MERGE mexeu em {segundo.num_affec
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 4 · Conferência
+# MAGIC ## 4. Conferência
 
 # COMMAND ----------
 

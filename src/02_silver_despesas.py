@@ -4,34 +4,33 @@
 # environment_version = "6"
 # ///
 # MAGIC %md
-# MAGIC # 02_silver_despesas · da Bronze para a Silver, com contrato
+# MAGIC # 02_silver_despesas: Bronze para Silver
 # MAGIC
 # MAGIC | | |
 # MAGIC |---|---|
-# MAGIC | **Parâmetro** | `catalogo` |
-# MAGIC | **Entra** | `<catalogo>.bronze.despesas_raw` · 1 linha = 1 extração de 1 mês (o JSON inteiro) |
-# MAGIC | **Sai** | `<catalogo>.silver.despesas` · **1 linha = 1 lançamento da cota parlamentar**, na versão mais nova |
-# MAGIC | **Chave** | `id_despesa` (composta, ver seção 3) |
-# MAGIC | **Versão** | `_extraido_em`: o carimbo da extração que trouxe a linha |
-# MAGIC | **Regra** | `MERGE` por chave com condição de versão. O **segundo** `MERGE`, logo em seguida, mexe em **0 linhas**, e o notebook prova isso |
+# MAGIC | Parâmetro | `catalogo` |
+# MAGIC | Entrada | `<catalogo>.bronze.despesas_raw`: 1 linha = 1 extração de 1 mês (JSON completo) |
+# MAGIC | Saída | `<catalogo>.silver.despesas`: 1 linha = 1 lançamento da cota parlamentar, na versão mais recente |
+# MAGIC | Chave | `id_despesa` (composta, ver seção 3) |
+# MAGIC | Versão | `_extraido_em`: data e hora da extração que trouxe a linha |
+# MAGIC | Regra | `MERGE` por chave com condição de versão; um segundo `MERGE` com a mesma origem não altera nenhuma linha |
 # MAGIC
-# MAGIC As promessas da Silver:
-# MAGIC 1. **Contrato.** Schema explícito no `CREATE TABLE`, com `COMMENT` em cada coluna.
-# MAGIC 2. **Grão.** Uma linha por lançamento: os arrays da Bronze viram linhas.
-# MAGIC 3. **Tipo.** Dinheiro em `DECIMAL`, data em `DATE`, código em número, vazio vira nulo.
-# MAGIC 4. **Escopo.** A decisão de o que fica, escrita **com a contagem** de linhas que cada decisão afeta.
-# MAGIC 5. **Versão.** `MERGE`: lançamento novo entra, atributo revisado atualiza, versão velha não sobrescreve a nova.
+# MAGIC Etapas:
+# MAGIC 1. Contrato: schema explícito no `CREATE TABLE`, com `COMMENT` em cada coluna.
+# MAGIC 2. Grão: uma linha por lançamento; os arrays da Bronze viram linhas.
+# MAGIC 3. Tipos: valores em `DECIMAL`, datas em `DATE`, códigos vazios ou `0` como nulo.
+# MAGIC 4. Escopo: o que fica na tabela, com a contagem de linhas de cada decisão.
+# MAGIC 5. Versão: `MERGE` insere lançamentos novos, atualiza os revisados e não deixa uma versão antiga sobrescrever a nova.
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 0 · O contrato
-# MAGIC Schema **explícito**, e não inferido: quem consome sabe nome, tipo e significado de cada coluna (os `COMMENT`
-# MAGIC aparecem no Catalog Explorer).
+# MAGIC ## 0. Contrato
+# MAGIC Schema explícito, não inferido. Os `COMMENT` aparecem no Catalog Explorer.
 # MAGIC
-# MAGIC - `PRIMARY KEY` no Unity Catalog é **informativa**: documenta a chave, quem impede duplicata é o `MERGE`.
-# MAGIC - `delta.enableChangeDataFeed`: o Delta guarda o antes e o depois de cada linha alterada. É ele que vai mostrar
-# MAGIC   quais despesas a Câmara corrigiu entre uma extração e outra.
+# MAGIC - A `PRIMARY KEY` no Unity Catalog é informativa: documenta a chave; quem impede duplicatas é o `MERGE`.
+# MAGIC - `delta.enableChangeDataFeed` registra o antes e o depois de cada linha alterada, o que permite ver quais
+# MAGIC   despesas a Câmara corrigiu entre duas extrações.
 
 # COMMAND ----------
 
@@ -76,15 +75,15 @@ COMMENT 'Um lançamento da cota parlamentar (CEAP) por linha, na versão mais no
 TBLPROPERTIES (delta.enableChangeDataFeed = true)
 """)
 
-COLUNAS = spark.table(SILVER).columns     # o contrato, lido da própria tabela
+COLUNAS = spark.table(SILVER).columns     # colunas do contrato, lidas da tabela
 print(f"{BRONZE} -> {SILVER}  ({len(COLUNAS)} colunas)")
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1 · Versão: a foto mais nova de cada mês
-# MAGIC A Bronze guarda **toda** extração: o mesmo mês pode estar lá várias vezes. Cada extração é a foto inteira do mês
-# MAGIC (a Bronze nunca grava mês pela metade), então a Silver usa **só a mais nova** de cada `(ano, mes)`.
+# MAGIC ## 1. Versão: extração mais recente de cada mês
+# MAGIC A Bronze guarda todas as extrações, então o mesmo mês pode aparecer várias vezes. Cada extração contém o mês
+# MAGIC completo, e a Silver usa apenas a mais recente de cada `(ano, mes)`.
 
 # COMMAND ----------
 
@@ -102,26 +101,25 @@ display(bronze.groupBy("ano", "mes")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 2 · Grão e tipo: um lançamento por linha
-# MAGIC Na Bronze, um mês é **uma** linha com um array de deputados, e cada deputado tem um array de despesas. Dois
-# MAGIC `explode` chegam a uma linha por lançamento.
+# MAGIC ## 2. Grão e tipos
+# MAGIC Na Bronze, cada mês é uma linha com um array de deputados, e cada deputado tem um array de despesas. Dois
+# MAGIC `explode` levam a uma linha por lançamento.
 # MAGIC
 # MAGIC | Coluna da Silver | Vem de | Decisão |
 # MAGIC |---|---|---|
-# MAGIC | `valor_*` | `double` na API | `DECIMAL(12,2)`: dinheiro não é ponto flutuante |
-# MAGIC | `data_documento` | texto `2025-03-10T00:00:00` (passagens: `T12:00:00`) | `DATE`: a hora não quer dizer nada |
-# MAGIC | `cod_documento` | número até jul/2025; **GUID** nas passagens SIGEPA a partir de ago/2025; `"0"` quando não existe | `STRING` (a API trocou o formato no meio do ano: ver abaixo), e **0 vira nulo** |
-# MAGIC | `cod_lote` | `0` quando não existe | `BIGINT`, e **0 vira nulo** |
+# MAGIC | `valor_*` | `double` na API | `DECIMAL(12,2)`, para evitar erro de arredondamento |
+# MAGIC | `data_documento` | texto `2025-03-10T00:00:00` (passagens: `T12:00:00`) | `DATE`; a hora não tem significado |
+# MAGIC | `cod_documento` | número até jul/2025; GUID nas passagens SIGEPA a partir de ago/2025; `"0"` quando não existe | `STRING` (ver abaixo); `0` vira nulo |
+# MAGIC | `cod_lote` | `0` quando não existe | `BIGINT`; `0` vira nulo |
 # MAGIC | `num_ressarcimento` | `""` ou `"0"` quando não existe | nulo |
 # MAGIC | `cnpj_cpf_fornecedor` | texto, às vezes vazio | só dígitos, vazio vira nulo; `tipo_fornecedor` pelo tamanho |
-# MAGIC | `valor_liquido` | `valorLiquido` | **sinal corrigido**: ver a seção 4 |
+# MAGIC | `valor_liquido` | `valorLiquido` | sinal corrigido (seção 4) |
 # MAGIC
-# MAGIC **`cod_documento` é texto, não número.** Com jan–mar o campo era sempre numérico e o contrato dizia `BIGINT`. A primeira
-# MAGIC execução do ano inteiro (prod) falhou no cast: a partir de **ago/2025** as passagens SIGEPA vêm com um GUID
-# MAGIC (`0018F4FF-D38B-470F-B030-54D8B463F48E`), cerca de 27 mil lançamentos de ago a dez. `try_cast` deixaria esses códigos nulos
-# MAGIC e eles sairiam da chave natural, então o tipo mudou para `STRING`. Como o `id_despesa` é o hash do JSON da chave,
-# MAGIC `2412345` e `"2412345"` dão hashes diferentes: a mudança de tipo exigiu **reconstruir a Silver a partir da Bronze**
-# MAGIC (`DROP TABLE` + Job). É para isso que a Bronze guarda tudo como veio.
+# MAGIC `cod_documento` é `STRING`. Em jan-mar o campo era sempre numérico e a coluna era `BIGINT`. A primeira execução do
+# MAGIC ano inteiro (prod) falhou na conversão: a partir de ago/2025 as passagens SIGEPA vêm com um GUID
+# MAGIC (`0018F4FF-D38B-470F-B030-54D8B463F48E`), cerca de 27 mil lançamentos de ago a dez. Com `try_cast` esses códigos
+# MAGIC ficariam nulos e sairiam da chave natural. Como o `id_despesa` é o hash do JSON da chave, `2412345` e `"2412345"`
+# MAGIC geram hashes diferentes, e a mudança de tipo exigiu reconstruir a Silver a partir da Bronze (`DROP TABLE` + Job).
 
 # COMMAND ----------
 
@@ -166,23 +164,23 @@ despesas = linhas.select(
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 3 · A chave: a API não tem id de lançamento
-# MAGIC Testado em jan-mar/2025 (54.573 lançamentos):
+# MAGIC ## 3. Chave
+# MAGIC A API não tem id de lançamento. Testes em jan-mar/2025 (54.573 lançamentos):
 # MAGIC
 # MAGIC | Candidata | Problema |
 # MAGIC |---|---|
-# MAGIC | `codDocumento` | `0` em 2.766 linhas (telefonia). E nas passagens (SIGEPA) o mesmo código aparece na **emissão** e no **estorno** do bilhete |
+# MAGIC | `codDocumento` | `0` em 2.766 linhas (telefonia); nas passagens (SIGEPA) o mesmo código aparece na emissão e no estorno do bilhete |
 # MAGIC | `(deputado, codDocumento)` | idem: emissão e estorno são dois lançamentos com o mesmo documento |
 # MAGIC
-# MAGIC **Decisão:** chave natural composta = `id_deputado, ano, mes, tipo_despesa, cnpj_cpf_fornecedor, cod_documento,
-# MAGIC num_documento, parcela, data_documento, valor_documento`. Ela separa emissão de estorno (o valor muda de sinal) e
-# MAGIC telefonia sem documento (o valor e o número mudam). Sobram **9 pares** que empatam em tudo isso: a API divide um
-# MAGIC documento em duas linhas (ex.: uma com o líquido, outra com zero ou com a glosa) e há 1 bilhete repetido idêntico.
-# MAGIC Para eles, `seq` = 1, 2... na ordem dos atributos. `id_despesa` = SHA-256 da chave natural + `seq`.
+# MAGIC Chave natural composta: `id_deputado, ano, mes, tipo_despesa, cnpj_cpf_fornecedor, cod_documento, num_documento,
+# MAGIC parcela, data_documento, valor_documento`. Ela separa emissão de estorno (o valor muda de sinal) e a telefonia sem
+# MAGIC documento (valor e número mudam). Em jan-mar restaram 9 pares com empate em todos esses campos (no ano, 94 linhas):
+# MAGIC documentos divididos em duas linhas pela API e um bilhete repetido. Nesses casos, `seq` numera as linhas na ordem dos
+# MAGIC atributos. `id_despesa` = SHA-256 da chave natural + `seq`.
 # MAGIC
-# MAGIC Os campos que **não** estão na chave são os que a Câmara corrige depois: glosa, líquido, lote, ressarcimento, url
-# MAGIC e nome do fornecedor. Viram o `_hash_atributos`, que decide o `UPDATE`. Se a Câmara corrigir um campo **da chave**
-# MAGIC (o valor do documento, por exemplo), a linha velha some da foto nova e o `MERGE` apaga (`NOT MATCHED BY SOURCE`).
+# MAGIC Os campos fora da chave são os que a Câmara corrige depois: glosa, líquido, lote, ressarcimento, url e nome do
+# MAGIC fornecedor. Eles formam o `_hash_atributos`, que decide o `UPDATE`. Se a Câmara corrigir um campo da chave (o valor
+# MAGIC do documento, por exemplo), a linha antiga deixa de existir na extração nova e o `MERGE` a apaga (`NOT MATCHED BY SOURCE`).
 
 # COMMAND ----------
 
@@ -198,22 +196,21 @@ candidatas = (despesas
     .withColumn("_hash_atributos", hash_atributos)
     .withColumn("seq", F.row_number().over(mesma_chave))
     .withColumn("id_despesa", F.sha2(F.to_json(F.struct(*CHAVE, "seq")), 256)))
-# Sem .cache(): o serverless não suporta. A origem é determinística, então recalcular dá o mesmo resultado.
-# Chave sem nulo e sem repetição é a regra 1 de qualidade (seção 4.1).
+# Sem .cache(): não é suportado no serverless. A origem é determinística, então o recálculo dá o mesmo resultado.
+# Chave nula ou repetida é verificada na regra chave_nula_ou_repetida (seção 4.1).
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 4 · Escopo: o que fica, e quantas linhas cada decisão toca
-# MAGIC **Nada é descartado.** A Silver é o registro limpo do que a Câmara publicou: estorno, telefonia sem documento e
-# MAGIC data fora do mês ficam, com coluna ou comentário dizendo o que são. Quem precisa filtrar é a Gold, que conhece a
-# MAGIC pergunta. A tabela abaixo é calculada a cada execução: a decisão vem **com a contagem**.
+# MAGIC ## 4. Escopo
+# MAGIC Nenhuma linha é descartada. A Silver mantém tudo o que a Câmara publicou: estornos, telefonia sem documento e datas
+# MAGIC fora do mês ficam, identificados por coluna. Filtros ficam para a Gold. A tabela abaixo é recalculada a cada
+# MAGIC execução, com a contagem de linhas de cada decisão.
 # MAGIC
-# MAGIC O sinal do `valorLiquido` foi a descoberta mais importante: a API manda **negativo** o líquido de quase toda
-# MAGIC despesa reembolsada em lote (`cod_lote` preenchido), com o `valorDocumento` positivo. Somar o que veio daria
-# MAGIC um gasto **negativo** de milhões no mês. Não é estorno: estorno de verdade (bilhete cancelado) tem o próprio
-# MAGIC `valorDocumento` negativo. A Silver guarda o valor da API em `valor_liquido_api` e põe em `valor_liquido` o
-# MAGIC mesmo número com o sinal do documento.
+# MAGIC Sinal do `valorLiquido`: a API manda negativo o líquido de quase toda despesa reembolsada em lote (`cod_lote`
+# MAGIC preenchido), com `valorDocumento` positivo. A soma direta daria um gasto negativo de milhões no mês. Não se trata
+# MAGIC de estorno: o estorno (bilhete cancelado) tem o `valorDocumento` negativo. O valor original fica em
+# MAGIC `valor_liquido_api`, e `valor_liquido` recebe o mesmo número com o sinal do documento.
 
 # COMMAND ----------
 
@@ -233,51 +230,50 @@ escopo = candidatas.agg(
 extracoes_ignoradas = bronze.count() - fotos.count()
 
 decisoes = [
-    ("lançamentos na foto mais nova de cada mês",              escopo.total,        "ficam todos: a Silver não filtra"),
-    ("extrações antigas de um mês já re-extraído",             extracoes_ignoradas, "ignoradas: vale a mais nova (seção 1). Ficam na Bronze"),
-    ("estornos (valor_documento < 0)",                         escopo.estorno,      "ficam, com estorno = true: cancelar um bilhete devolve dinheiro à cota"),
+    ("lançamentos na extração mais recente de cada mês",       escopo.total,        "mantidos: a Silver não filtra"),
+    ("extrações antigas de um mês já re-extraído",             extracoes_ignoradas, "ignoradas na Silver (seção 1); continuam na Bronze"),
+    ("estornos (valor_documento < 0)",                         escopo.estorno,      "mantidos, com estorno = true: o cancelamento devolve o valor à cota"),
     ("valorLiquido < 0 com documento positivo",                escopo.sinal,        "sinal corrigido em valor_liquido; o original fica em valor_liquido_api"),
-    ("sem documento próprio (codDocumento = 0)",               escopo.sem_doc,      "ficam, com cod_documento nulo (telefonia)"),
-    ("sem data do documento",                                  escopo.sem_data,     "ficam, com data_documento nula"),
-    ("data do documento fora do mês de competência",           escopo.fora_mes,     "ficam: ano/mes é a competência da cota; a data é a do papel"),
-    ("empate na chave natural (seq > 1)",                      escopo.seq,          "ficam, separados pelo seq"),
-    ("valor líquido zero",                                     escopo.zero,         "ficam: documento lançado e não reembolsado"),
-    ("fornecedor sem 11 nem 14 dígitos",                       escopo.forn_outro,   "ficam, com tipo_fornecedor = OUTRO (o dígito verificador é a regra cnpj_cpf_invalido, seção 4.1)"),
-    ("glosa não informada (auxílio-moradia)",                  escopo.sem_glosa,    "ficam, com valor_glosa nula: zero seria inventar o dado"),
+    ("sem documento próprio (codDocumento = 0)",               escopo.sem_doc,      "mantidos, com cod_documento nulo (telefonia)"),
+    ("sem data do documento",                                  escopo.sem_data,     "mantidos, com data_documento nula"),
+    ("data do documento fora do mês de competência",           escopo.fora_mes,     "mantidos: ano/mes é a competência da cota; a data é a do documento"),
+    ("empate na chave natural (seq > 1)",                      escopo.seq,          "mantidos, separados pelo seq"),
+    ("valor líquido zero",                                     escopo.zero,         "mantidos: documento lançado e não reembolsado"),
+    ("fornecedor sem 11 nem 14 dígitos",                       escopo.forn_outro,   "mantidos, com tipo_fornecedor = OUTRO (dígito verificador: regra cnpj_cpf_invalido, seção 4.1)"),
+    ("glosa não informada (auxílio-moradia)",                  escopo.sem_glosa,    "mantidos, com valor_glosa nula, sem preencher com zero"),
 ]
 display(spark.createDataFrame(decisoes, "decisao string, linhas long, o_que_a_silver_faz string"))
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 4.1 · Data quality: regras escritas a partir do dado
+# MAGIC ## 4.1. Qualidade de dados
 # MAGIC
-# MAGIC Cada regra mostra **quantas linhas a violam** e tem uma decisão escrita:
-# MAGIC - **FALHA**: o Job para antes do `MERGE`. Para o que, se acontecer, quer dizer que o pipeline está errado
-# MAGIC   (chave quebrada, conversão errada), e não que a Câmara publicou algo estranho.
-# MAGIC - **MARCA**: a linha entra na Silver com o nome da regra em `dq_alertas`. Para o que é estranho mas pode ser
-# MAGIC   verdade: apagar decidiria por todo mundo que vem depois. A Gold escolhe se usa ou não.
-# MAGIC - **SAI**: nenhuma regra tirou linha da Silver. Toda linha estranha que achamos era um lançamento que a Câmara
-# MAGIC   de fato publicou, e a Silver é o registro do que foi publicado.
+# MAGIC Cada regra mostra quantas linhas a violam e tem uma das decisões:
+# MAGIC - FALHA: o Job para antes do `MERGE`. Usada quando a violação indica erro no pipeline (chave quebrada,
+# MAGIC   conversão errada), e não um dado incomum publicado pela Câmara.
+# MAGIC - MARCA: a linha entra na Silver com o nome da regra em `dq_alertas`. Usada quando o dado é incomum mas pode estar
+# MAGIC   correto; a Gold decide se usa a linha.
+# MAGIC - SAI: nenhuma regra remove linhas. Os casos incomuns encontrados eram lançamentos publicados pela Câmara.
 # MAGIC
-# MAGIC **O que o dado mostrou antes de escrever cada regra** (jan-mar/2025, 54.573 lançamentos):
+# MAGIC Análise do dado que embasou cada regra (jan-mar/2025, 54.573 lançamentos):
 # MAGIC
-# MAGIC | Regra | O que olhamos no dado | Decisão |
+# MAGIC | Regra | Observado no dado | Decisão |
 # MAGIC |---|---|---|
-# MAGIC | `chave_nula_ou_repetida` | a API não tem id; a chave é nossa (seção 3). Se repetir, o `MERGE` falha ou duplica | FALHA |
-# MAGIC | `deputado_sem_cadastro` | toda despesa vem de um deputado da lista da legislatura: órfão = bug na extração | FALHA |
-# MAGIC | `liquido_maior_que_documento` | 0 linhas: o reembolso nunca passa do documento. Se passar, a conversão de valor quebrou | FALHA |
-# MAGIC | `data_no_futuro` | 0 linhas: a data mais nova é 2025-06-26, antes da extração. Documento do futuro = data errada | FALHA |
-# MAGIC | `valor_fora_da_faixa` | menor valor −3.912,52 (estorno de passagem), maior 70.000,00 (fretamento de aeronave, real). Faixa = cerca de 2× os extremos: −10 mil a 150 mil, e nunca zero | MARCA |
-# MAGIC | `data_longe_da_competencia` | a data do papel vai de 349 dias **antes** a 89 dias **depois** do mês da cota. Depois do mês é normal (fatura do mês seguinte); mais de 90 dias de distância, para qualquer lado, é suspeito | MARCA |
-# MAGIC | `cnpj_cpf_invalido` | 4 "CNPJs" fictícios que não passam no dígito verificador (2.908 linhas em jan–mar; 8.503 no ano): `00000000000001`/`02`/`06` são telefonia **interna** da Câmara ("CELULAR FUNCIONAL", "LINHA DIRETA", "RAMAL"), e `00000000000010` junta fornecedores **estrangeiros** sem CNPJ (Adobe, Zoom, ChatGPT...). Gasto real, sem fornecedor identificável. Ficam, mas a Gold não os conta no ranking de fornecedores | MARCA |
-# MAGIC | `liquido_diferente_de_documento_menos_glosa` | 24 linhas em que o reembolso não é documento − glosa, sem glosa que explique a diferença (ex.: documento de 11.500,00, líquido de 5.750,00, glosa 0). A causa não está no dado: fica marcado | MARCA |
+# MAGIC | `chave_nula_ou_repetida` | a API não tem id e a chave é construída aqui (seção 3). Chave repetida faz o `MERGE` falhar ou duplicar | FALHA |
+# MAGIC | `deputado_sem_cadastro` | toda despesa vem de um deputado da lista da legislatura; despesa sem deputado indica erro na extração | FALHA |
+# MAGIC | `liquido_maior_que_documento` | 0 linhas: o reembolso não passa do valor do documento; se passar, a conversão de valor está errada | FALHA |
+# MAGIC | `data_no_futuro` | 0 linhas: a data mais recente é 2025-06-26, anterior à extração; data futura indica data errada | FALHA |
+# MAGIC | `valor_fora_da_faixa` | menor valor -3.912,52 (estorno de passagem), maior 70.000,00 (fretamento de aeronave). Faixa de cerca de 2 vezes os extremos: -10 mil a 150 mil, diferente de zero | MARCA |
+# MAGIC | `data_longe_da_competencia` | a data do documento vai de 349 dias antes a 89 dias depois do mês da cota. Datas no mês seguinte são comuns (faturas); acima de 90 dias de distância é marcado | MARCA |
+# MAGIC | `cnpj_cpf_invalido` | 4 "CNPJs" fictícios que não passam no dígito verificador (2.908 linhas em jan-mar; 8.503 no ano): `00000000000001`/`02`/`06` são telefonia interna da Câmara ("CELULAR FUNCIONAL", "LINHA DIRETA", "RAMAL"), e `00000000000010` agrupa fornecedores estrangeiros sem CNPJ (Adobe, Zoom, ChatGPT). Gasto real, sem fornecedor identificável. Ficam na Silver e não entram no ranking de fornecedores da Gold | MARCA |
+# MAGIC | `liquido_diferente_de_documento_menos_glosa` | 24 linhas em que o reembolso difere de documento menos glosa, sem glosa que explique (ex.: documento de 11.500,00, líquido de 5.750,00, glosa 0). A causa não aparece no dado | MARCA |
 # MAGIC
-# MAGIC **Regras que parecem óbvias e o dado derrubou** (a "profundidade negativa" deste projeto):
-# MAGIC - *"o gasto do deputado no mês não passa da cota mensal"*: 242 meses de deputado passam. Não é erro: o saldo da
-# MAGIC   cota não usado **acumula** ao longo do ano. A regra jogaria fora gasto real.
-# MAGIC - *"a data do documento está no mês da despesa"*: 4.189 lançamentos não estão. É normal: `ano`/`mes` é a
-# MAGIC   competência da cota, a data é a do papel. Por isso a regra acima só olha distância **acima de 90 dias**.
+# MAGIC Regras descartadas após análise do dado:
+# MAGIC - "O gasto do deputado no mês não passa da cota mensal": 242 meses de deputado passam. O saldo não usado da cota
+# MAGIC   acumula ao longo do ano, então a regra marcaria gasto legítimo.
+# MAGIC - "A data do documento está no mês da despesa": 4.189 lançamentos não estão. `ano`/`mes` é a competência da cota e
+# MAGIC   a data é a do documento; por isso a regra acima só considera distâncias acima de 90 dias.
 
 # COMMAND ----------
 
@@ -303,7 +299,7 @@ dq = (candidatas
     .withColumn("_dig", F.expr("transform(slice(split(cnpj_cpf_fornecedor, ''), 1, length(cnpj_cpf_fornecedor)), x -> cast(x AS int))"))
     .join(cadastro, "id_deputado", "left"))
 
-# (nome, decisão, expressão que é VERDADEIRA quando a linha VIOLA a regra)
+# (nome, decisão, expressão verdadeira quando a linha viola a regra)
 REGRAS = [
     ("chave_nula_ou_repetida",      "FALHA", F.col("id_despesa").isNull() | (F.col("_repeticoes") > 1)),
     ("deputado_sem_cadastro",       "FALHA", F.col("_tem_cadastro").isNull()),
@@ -317,7 +313,7 @@ REGRAS = [
     ("liquido_diferente_de_documento_menos_glosa", "MARCA",
         F.abs(F.abs("valor_liquido") - (F.abs("valor_documento") - F.coalesce("valor_glosa", F.lit(0)))) > 0.005),
 ]
-viola = {nome: F.coalesce(expr, F.lit(False)) for nome, _, expr in REGRAS}   # campo nulo não viola: quem trata nulo é o contrato
+viola = {nome: F.coalesce(expr, F.lit(False)) for nome, _, expr in REGRAS}   # campo nulo não viola a regra; nulos são tratados no contrato
 
 contagem = dq.agg(*[F.count_if(viola[nome]).alias(nome) for nome, _, _ in REGRAS]).first()
 total = candidatas.count()
@@ -327,8 +323,8 @@ display(spark.createDataFrame(resultado, "regra string, decisao string, linhas_q
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC As regras **FALHA** param o Job aqui, **antes** do `MERGE`: dado quebrado não chega à Silver. As **MARCA** viram
-# MAGIC a coluna `dq_alertas`. Exemplos de cada regra marcada:
+# MAGIC As regras FALHA interrompem o Job antes do `MERGE`. As regras MARCA preenchem a coluna `dq_alertas`. Exemplos de
+# MAGIC cada regra marcada:
 
 # COMMAND ----------
 
@@ -339,7 +335,7 @@ marcas = [nome for nome, decisao, _ in REGRAS if decisao == "MARCA"]
 origem = (dq
     .withColumn("dq_alertas", F.array_compact(F.array(*[F.when(viola[n], F.lit(n)) for n in marcas])))
     .withColumn("_atualizado_na_silver", F.current_timestamp())
-    .select(*COLUNAS))                       # mesmos nomes e ordem do contrato, ou erro aqui
+    .select(*COLUNAS))                       # mesmos nomes e ordem do contrato
 
 display(origem.where(F.size("dq_alertas") > 0)
               .withColumn("alerta", F.explode("dq_alertas"))
@@ -351,18 +347,18 @@ display(origem.where(F.size("dq_alertas") > 0)
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 5 · MERGE por chave, com condição de versão
+# MAGIC ## 5. MERGE por chave com condição de versão
 # MAGIC
-# MAGIC | A origem traz | A Silver tem | O que acontece |
+# MAGIC | Origem | Silver | Resultado |
 # MAGIC |---|---|---|
-# MAGIC | um `id_despesa` novo | nada | `WHEN NOT MATCHED` → **INSERT** |
-# MAGIC | o `id_despesa`, de extração **mais nova** e com atributo **diferente** | a versão anterior | **UPDATE** |
-# MAGIC | o `id_despesa`, mesma extração, ou mais nova sem mudança | o mesmo | casa, condição falsa → **nada** |
-# MAGIC | — | um `id_despesa` que sumiu da foto mais nova do seu mês | `WHEN NOT MATCHED BY SOURCE` → **DELETE** |
+# MAGIC | `id_despesa` novo | não existe | `WHEN NOT MATCHED`: INSERT |
+# MAGIC | `id_despesa` existente, de extração mais recente e com atributos diferentes | versão anterior | UPDATE |
+# MAGIC | `id_despesa` existente, da mesma extração ou sem mudança | mesma versão | nenhuma alteração |
+# MAGIC | - | `id_despesa` ausente da extração mais recente do mês | `WHEN NOT MATCHED BY SOURCE`: DELETE |
 # MAGIC
-# MAGIC Sem a condição de versão, toda execução reescreveria todas as linhas, e uma extração velha relida da Bronze
-# MAGIC apagaria uma correção nova. Sem o `_hash_atributos`, toda re-extração do mesmo mês reescreveria o mês inteiro
-# MAGIC mesmo sem a Câmara ter mudado nada.
+# MAGIC Sem a condição de versão, cada execução reescreveria todas as linhas, e uma extração antiga relida da Bronze
+# MAGIC poderia desfazer uma correção. Sem o `_hash_atributos`, cada nova extração de um mês sem mudanças reescreveria o
+# MAGIC mês inteiro.
 
 # COMMAND ----------
 
@@ -385,9 +381,9 @@ print("1º MERGE:", primeiro.asDict())
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 6 · O segundo MERGE mexe em 0 linhas
-# MAGIC A mesma origem, de novo. Todo `id_despesa` casa, nenhum chega com versão mais nova, nenhum sumiu: nada é
-# MAGIC inserido, atualizado nem apagado. Se mexer em alguma linha, o `MERGE` não é idempotente e o Job para aqui.
+# MAGIC ## 6. Segundo MERGE
+# MAGIC A mesma origem é aplicada de novo. Nenhuma linha deve ser inserida, atualizada ou apagada; se alguma for, o `MERGE`
+# MAGIC não é idempotente e o Job falha.
 
 # COMMAND ----------
 
@@ -408,7 +404,7 @@ display(spark.sql(f"DESCRIBE HISTORY {SILVER}")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 7 · Conferências: a Silver concorda com a Bronze?
+# MAGIC ## 7. Conferência da Silver contra a Bronze
 
 # COMMAND ----------
 
@@ -446,7 +442,7 @@ display(spark.sql(f"""
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC As marcas de qualidade, como ficaram na Silver: a Gold decide se filtra por `dq_alertas`.
+# MAGIC Resumo dos alertas de qualidade na Silver.
 
 # COMMAND ----------
 

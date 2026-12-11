@@ -4,26 +4,25 @@
 # environment_version = "6"
 # ///
 # MAGIC %md
-# MAGIC # 03_gold · da Silver para as respostas
+# MAGIC # 03_gold: tabelas de resposta
 # MAGIC
-# MAGIC **Pergunta de negócio:** onde vai o dinheiro da cota parlamentar (CEAP)?
+# MAGIC Pergunta de negócio: onde vai o dinheiro da cota parlamentar (CEAP)?
 # MAGIC
 # MAGIC | Tabela | Pergunta que responde | Grão |
 # MAGIC |---|---|---|
-# MAGIC | `gold.gasto_por_tipo_mes` | **Em que** o dinheiro é gasto, e como isso muda mês a mês? | 1 linha por mês e tipo de despesa |
-# MAGIC | `gold.maiores_fornecedores` | **Quem recebe** o dinheiro? | 1 linha por fornecedor (CNPJ/CPF) no período carregado |
-# MAGIC | `gold.gasto_por_uf_mes` | **De onde** vem o gasto: quais estados gastam mais por deputado? | 1 linha por mês e UF |
+# MAGIC | `gold.gasto_por_tipo_mes` | Em que o dinheiro é gasto, e como isso muda mês a mês? | 1 linha por mês e tipo de despesa |
+# MAGIC | `gold.maiores_fornecedores` | Quem recebe o dinheiro? | 1 linha por fornecedor (CNPJ/CPF) no período carregado |
+# MAGIC | `gold.gasto_por_uf_mes` | Quais estados gastam mais por deputado? | 1 linha por mês e UF |
 # MAGIC
 # MAGIC | | |
 # MAGIC |---|---|
-# MAGIC | **Entra** | `<catalogo>.silver.despesas` + `<catalogo>.silver.deputados` |
-# MAGIC | **Medida** | `valor_liquido`: o que pesou na cota, com estornos negativos (ver a Silver) |
-# MAGIC | **Regra** | `CREATE OR REPLACE`: a Gold é pequena e derivada, recalculada inteira a cada execução. `COMMENT` na tabela e em **toda** coluna. Cada tabela tem a soma conferida contra a Silver |
+# MAGIC | Entrada | `<catalogo>.silver.despesas` e `<catalogo>.silver.deputados` |
+# MAGIC | Medida | `valor_liquido`: valor debitado da cota, com estornos negativos |
+# MAGIC | Regra | `CREATE OR REPLACE`: tabelas pequenas e derivadas, recalculadas a cada execução. `COMMENT` na tabela e em todas as colunas. Soma de cada tabela conferida contra a Silver |
 # MAGIC
-# MAGIC **A pergunta que a Gold *não* responde (ainda): gasto por partido.** 163 deputados com gasto trocaram de
-# MAGIC partido na legislatura, e eles somam **31% do valor**. A lista `/deputados` não diz quando a troca aconteceu,
-# MAGIC então qualquer atribuição a partido seria um chute. Para responder direito, a Bronze precisa de um tópico novo
-# MAGIC (`/deputados/{id}/historico`, que tem as datas): uma entrada a mais no `TOPICOS`.
+# MAGIC Gasto por partido não é calculado: 163 deputados com gasto trocaram de partido na legislatura e somam 31% do
+# MAGIC valor, e a lista `/deputados` não informa a data da troca. Para isso seria necessário um novo tópico na Bronze
+# MAGIC (`/deputados/{id}/historico`, que traz as datas).
 
 # COMMAND ----------
 
@@ -39,7 +38,7 @@ spark.sql(f"CREATE SCHEMA IF NOT EXISTS {GOLD}")
 
 
 def criar_gold(tabela, comentario, colunas, consulta):
-    """CREATE OR REPLACE com COMMENT na tabela e em cada coluna. Coluna sem comentário = erro."""
+    """CREATE OR REPLACE com COMMENT na tabela e em cada coluna. Falha se alguma coluna ficar sem comentário."""
     nome = f"{GOLD}.{tabela}"
     spark.sql(f"CREATE OR REPLACE TABLE {nome} COMMENT '{comentario}' AS {consulta}")
     sem_comentario = set(spark.table(nome).columns) - set(colunas)
@@ -52,9 +51,9 @@ def criar_gold(tabela, comentario, colunas, consulta):
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1 · Em que o dinheiro é gasto, mês a mês?
-# MAGIC Todos os lançamentos entram, inclusive os marcados pela qualidade: o gasto é real. Estorno entra negativo,
-# MAGIC porque devolve dinheiro à cota; a coluna `estornos` mostra quanto.
+# MAGIC ## 1. Gasto por tipo de despesa e mês
+# MAGIC Inclui todos os lançamentos, inclusive os com alerta de qualidade. Estornos entram com valor negativo, porque
+# MAGIC devolvem o valor à cota; a coluna `estornos` mostra o total.
 
 # COMMAND ----------
 
@@ -90,13 +89,13 @@ display(spark.table(T_TIPO).where("posicao_no_mes <= 5").orderBy("ano", "mes", "
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 2 · Quem recebe o dinheiro?
+# MAGIC ## 2. Gasto por fornecedor
 # MAGIC
-# MAGIC | Decisão | Por quê |
+# MAGIC | Decisão | Motivo |
 # MAGIC |---|---|
-# MAGIC | Fica **fora** quem tem o alerta `cnpj_cpf_invalido` | são 4 "CNPJs" fictícios que a Câmara usa quando não há CNPJ de verdade: 3 de telefonia interna (`00000000000001` `CELULAR FUNCIONAL`, `...02` `LINHA DIRETA`, `...06` `RAMAL`) e o `00000000000010`, que junta **fornecedores estrangeiros** de software (Adobe, Zoom, ChatGPT, Google...), cerca de R$ 549 mil no ano. Sem CNPJ não há como identificar o fornecedor: os nomes vêm escritos de várias formas, às vezes com endereço ou CNPJ no lugar do nome. Esse gasto é real e aparece em `gasto_por_tipo_mes` e `gasto_por_uf_mes`; só não entra no ranking. A conferência soma esse valor de volta |
-# MAGIC | Um CNPJ, um nome | 133 CNPJs aparecem com mais de um nome escrito (`Cia Aérea - TAM`, `TAM`...). Vale o nome mais frequente |
-# MAGIC | Todos os fornecedores, não só o top 20 | a tabela é a resposta inteira; `posicao` serve para quem quer só o topo. E só assim a soma bate com a Silver |
+# MAGIC | Exclui linhas com o alerta `cnpj_cpf_invalido` | são 4 CNPJs fictícios usados pela Câmara quando não há CNPJ: 3 de telefonia interna (`00000000000001` `CELULAR FUNCIONAL`, `...02` `LINHA DIRETA`, `...06` `RAMAL`) e o `00000000000010`, que agrupa fornecedores estrangeiros de software (Adobe, Zoom, ChatGPT, Google), cerca de R$ 549 mil no ano. Sem CNPJ não é possível identificar o fornecedor; os nomes vêm escritos de várias formas. Esse gasto aparece em `gasto_por_tipo_mes` e `gasto_por_uf_mes` e é somado de volta na conferência |
+# MAGIC | Um nome por CNPJ | 133 CNPJs aparecem com mais de um nome (`Cia Aérea - TAM`, `TAM`). Usa o nome mais frequente |
+# MAGIC | Todos os fornecedores | a tabela traz todos; `posicao` permite filtrar o topo. Assim a soma pode ser conferida contra a Silver |
 
 # COMMAND ----------
 
@@ -152,10 +151,10 @@ display(spark.table(T_FORN).where("posicao <= 20").orderBy("posicao"))
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 3 · Quais estados gastam mais por deputado?
-# MAGIC A UF vem de `silver.deputados`, que tem uma linha por deputado **e partido**: o `JOIN` direto repetiria o gasto
-# MAGIC de quem trocou de partido. Por isso a UF é tirada antes, uma por deputado (conferido: nenhum deputado tem duas UFs).
-# MAGIC O valor **por deputado** é a medida justa: SP tem 70 deputados, RR tem 8.
+# MAGIC ## 3. Gasto por UF e mês
+# MAGIC `silver.deputados` tem uma linha por deputado e partido, e um `JOIN` direto repetiria o gasto de quem trocou de
+# MAGIC partido. Por isso a UF é obtida antes, uma por deputado (nenhum deputado tem duas UFs). A comparação usa o valor por
+# MAGIC deputado, porque o tamanho das bancadas varia (SP tem 70 deputados, RR tem 8).
 
 # COMMAND ----------
 
@@ -196,10 +195,10 @@ display(spark.table(T_UF).orderBy("ano", "mes", "posicao_no_mes"))
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 4 · Conferência: a soma da Gold bate com a Silver?
-# MAGIC Cada tabela tem que somar **exatamente** o mesmo `valor_liquido` e o mesmo número de lançamentos que a Silver.
-# MAGIC Na de fornecedores, a parte que ficou fora por decisão (CNPJs fictícios) é somada de volta: a conferência prova
-# MAGIC que **só** ela saiu. `DECIMAL` não arredonda: a diferença tem que ser zero, não "quase zero".
+# MAGIC ## 4. Conferência contra a Silver
+# MAGIC Cada tabela deve somar o mesmo `valor_liquido` e o mesmo número de lançamentos que a Silver. Na tabela de
+# MAGIC fornecedores, o valor excluído (CNPJs fictícios) é somado de volta. Como os valores são `DECIMAL`, a diferença
+# MAGIC esperada é zero.
 
 # COMMAND ----------
 
@@ -232,7 +231,7 @@ assert conferencia.filter("NOT bate").count() == 0, "a soma de alguma tabela Gol
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC A conferência por mês: a soma de cada mês na Gold é a do mesmo mês na Silver.
+# MAGIC Conferência por mês.
 
 # COMMAND ----------
 
