@@ -4,7 +4,7 @@
 resources:
   jobs:
     lakehouse_camara_federal_despesas:
-      name: Lakehouse-camara-federal-despesas
+      name: Lakehouse - Analise de Despesas da Câmara Federal
       timeout_seconds: 7200       # 2 h: o ano inteiro leva ~25 min; mais que isso é a API travada
 
       # Parâmetros do Job valem para todas as tasks e vencem os base_parameters.

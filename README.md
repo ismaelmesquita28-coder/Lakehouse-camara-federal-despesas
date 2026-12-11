@@ -1,4 +1,4 @@
-# Lakehouse-camara-federal-despesas
+# Lakehouse - Analise de Despesas da Câmara Federal
 
 Pipeline medalhão no Databricks Free Edition com a API de Dados Abertos da Câmara dos Deputados: da API até
 a Gold, com conferência em cada camada, `MERGE` idempotente e um Job descrito em `databricks.yml`.
@@ -330,6 +330,10 @@ O README e o `.gitignore` ficam fora da busca porque citam essas palavras. O `.g
 - GitHub: https://github.com/ismaelmesquita28-coder/Lakehouse-camara-federal-despesas
 - Git folder no Databricks: `/Workspace/Users/<seu usuário>/Lakehouse-camara-federal-despesas`, ligado a este
   repositório pela conta do GitHub vinculada ao workspace (Settings > Linked accounts).
+
+O nome do projeto aparece no título deste README e no nome do Job. O repositório, a pasta do Git folder, o nome do
+bundle (`lakehouse-camara-federal-despesas`) e a chave do Job (`lakehouse_camara_federal_despesas`) mantêm o nome
+técnico: mudar o nome do bundle muda a pasta de deploy no workspace e criaria um Job novo ao lado do antigo.
 
 O histórico tem um commit por etapa do projeto (estrutura, landing, Bronze, Silver, qualidade, Gold). Para
 atualizar o workspace com o que foi enviado ao GitHub, use Pull no Git folder.
