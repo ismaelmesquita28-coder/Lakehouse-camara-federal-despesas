@@ -3,6 +3,26 @@
 Pipeline medalhão no Databricks Free Edition com a API de Dados Abertos da Câmara dos Deputados: da API até
 a Gold, com conferência em cada camada, `MERGE` idempotente e um Job descrito em `databricks.yml`.
 
+## Objetivo
+
+Transformar os dados públicos da cota parlamentar (CEAP), publicados lançamento a lançamento pela Câmara dos
+Deputados, em tabelas confiáveis que mostram para onde vai esse dinheiro: em que é gasto, quem recebe e como o gasto
+se distribui por estado e por partido.
+
+Para isso, o projeto constrói um pipeline de dados com estas metas:
+
+| Meta | Como é atendida |
+|---|---|
+| Guardar o dado como a API entregou | landing e Bronze mantêm cada extração completa, sem sobrescrever |
+| Entregar dados limpos e com regras claras | Silver com schema explícito, chave, versão, escopo e regras de qualidade |
+| Responder a pergunta de negócio | quatro tabelas Gold e um dashboard |
+| Provar que os números estão certos | conferência em cada camada e de ponta a ponta, da API até a Gold |
+| Poder rodar de novo sem duplicar nem perder dados | `MERGE` por chave com versão e prova de idempotência do pipeline inteiro |
+| Rodar em qualquer workspace, sem passos manuais | Databricks Asset Bundle com Job, dashboard e targets `dev` e `prod` |
+
+Fora do escopo: anos anteriores a 2025, outras legislaturas além da 57 (o código aceita, mas não foi executado) e
+análise de irregularidades. As regras de qualidade marcam dados suspeitos; não julgam a despesa.
+
 ## A pergunta
 
 Onde vai o dinheiro da cota parlamentar (CEAP)?
