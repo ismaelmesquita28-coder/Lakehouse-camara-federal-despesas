@@ -3,63 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Relatórios da execução: Lakehouse - Análise de Despesas com Cota Parlamentar da Câmara Federal de 2025</title>
-<style>
-  :root { color-scheme: light dark; --borda: #d0d7de; --fundo-cab: #f6f8fa; --texto2: #57606a; --link: #0969da; }
-  @media (prefers-color-scheme: dark) { :root { --borda: #30363d; --fundo-cab: #161b22; --texto2: #8b949e; --link: #4493f8; } }
-  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-  h1 { font-size: 1.6rem; margin-bottom: .25rem; }
-  h2 { font-size: 1.2rem; margin-top: 2rem; border-bottom: 1px solid var(--borda); padding-bottom: .3rem; }
-  .sub { color: var(--texto2); margin-top: 0; }
-  table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; font-size: .95rem; }
-  th, td { border: 1px solid var(--borda); padding: .45rem .6rem; text-align: left; vertical-align: top; }
-  th { background: var(--fundo-cab); }
-  td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  a { color: var(--link); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  code { font-size: .9em; }
-  footer { margin-top: 2.5rem; color: var(--texto2); font-size: .9rem; }
-</style>
+<title>Lakehouse - Análise de Despesas com Cota Parlamentar da Câmara Federal de 2025</title>
+<link rel="stylesheet" href="assets/estilo.css">
 </head>
 <body>
+<nav class="topo" aria-label="Relatórios"><ul><li><a href="index.html" aria-current="page">Portal</a></li><li><a href="relatorios/01_gasto_mensal.html">01 · Gasto mensal</a></li><li><a href="relatorios/02_tipos_de_despesa.html">02 · Tipos de despesa</a></li><li><a href="relatorios/03_fornecedores.html">03 · Fornecedores</a></li><li><a href="relatorios/04_estados.html">04 · Estados (UF)</a></li><li><a href="relatorios/05_partidos.html">05 · Partidos</a></li><li><a href="relatorios/06_governanca.html">06 · Governança e conferência</a></li></ul></nav>
+<main>
+<header class="capa"><h1>Lakehouse - Análise de Despesas com Cota Parlamentar da Câmara Federal de 2025</h1><p class="pergunta">Onde vai o dinheiro da cota parlamentar (CEAP)? Relatórios construídos a partir da camada Gold do lakehouse no Databricks, com dados da API de Dados Abertos da Câmara dos Deputados.</p></header><div class="indicadores"><div class="indicador"><div class="rotulo">Gasto em 2025</div><div class="valor">R$ 264,1 mi</div><div class="nota">R$ 264.147.764,85</div></div><div class="indicador"><div class="rotulo">Lançamentos</div><div class="valor">235.725</div><div class="nota">conferidos da API até a Gold</div></div><div class="indicador"><div class="rotulo">Deputados com gasto</div><div class="valor">562</div><div class="nota">na legislatura 57</div></div><div class="indicador"><div class="rotulo">Fornecedores</div><div class="valor">22.218</div><div class="nota">CNPJ ou CPF distintos</div></div></div><section class="cartao"><h2>Catálogo de relatórios</h2><p class="sub">Cada relatório responde uma parte da pergunta, com gráfico interativo e tabela ordenável.</p><div class="catalogo"><a class="item-catalogo" href="relatorios/01_gasto_mensal.html"><span class="selo">Relatório com gráfico</span><h3>01 · Gasto mensal</h3><p>Quanto a cota custa por mês: R$ 22,0 mi em média, com o menor valor em janeiro.</p></a><a class="item-catalogo" href="relatorios/02_tipos_de_despesa.html"><span class="selo">Relatório com gráfico</span><h3>02 · Tipos de despesa</h3><p>Em que se gasta: divulgação da atividade parlamentar lidera, com 38,6% do total.</p></a><a class="item-catalogo" href="relatorios/03_fornecedores.html"><span class="selo">Relatório com gráfico</span><h3>03 · Fornecedores</h3><p>Quem recebe: as três companhias aéreas somam 18,9%, entre 22.218 fornecedores.</p></a><a class="item-catalogo" href="relatorios/04_estados.html"><span class="selo">Relatório com gráfico</span><h3>04 · Estados (UF)</h3><p>Gasto médio por deputado e mês nas 27 UFs; RR no topo, DF na base.</p></a><a class="item-catalogo" href="relatorios/05_partidos.html"><span class="selo">Relatório com gráfico</span><h3>05 · Partidos</h3><p>Gasto médio por deputado e mês nos 18 partidos com 5 ou mais deputados.</p></a><a class="item-catalogo" href="relatorios/06_governanca.html"><span class="selo">Relatório com gráfico</span><h3>06 · Governança e conferência</h3><p>Cascata API até Gold, prova de idempotência e os notebooks da execução.</p></a></div></section>
+</main>
+<footer>Lakehouse - Análise de Despesas com Cota Parlamentar da Câmara Federal de 2025 · Desenvolvedor: Ismael Mesquita ·
+<a href="https://github.com/ismaelmesquita28-coder/Lakehouse-camara-federal-despesas">código no GitHub</a></footer>
 
-<h1>Lakehouse - Análise de Despesas com Cota Parlamentar da Câmara Federal de 2025</h1>
-<p class="sub">Relatórios da execução de referência do Job no prod: ano de 2025 inteiro, 9 de 9 tasks com sucesso na 1ª tentativa, em 23 min 40 s.</p>
-
-<p>Cada relatório é o notebook da task como foi executado, com o código e o resultado de cada célula
-(tabelas de conferência, regras de qualidade, <code>MERGE</code> e respostas da Gold). Foram exportados do Databricks
-e abrem em qualquer navegador, sem acesso ao workspace.</p>
-
-<h2>Relatórios por task</h2>
-<table>
-  <tr><th>#</th><th>Task</th><th>Notebook</th><th>O que o relatório mostra</th></tr>
-  <tr><td>0</td><td><a href="execucao/00_setup.html">setup</a></td><td><code>00_setup.py</code></td><td>catálogo, schemas e volumes criados e conferidos no <code>information_schema</code></td></tr>
-  <tr><td>1</td><td><a href="execucao/01_bronze_deputados.html">bronze_deputados</a></td><td><code>01_bronze.py</code></td><td>extração da lista de deputados, conferência da landing e da Bronze contra a API</td></tr>
-  <tr><td>2</td><td><a href="execucao/02_bronze_despesas.html">bronze_despesas</a></td><td><code>01_bronze.py</code></td><td>extração dos 12 meses de despesas, conferência da landing e da Bronze contra a API</td></tr>
-  <tr><td>3</td><td><a href="execucao/03_bronze_historico.html">bronze_historico</a></td><td><code>01_bronze.py</code></td><td>extração do histórico do mandato, conferência da landing e da Bronze contra a API</td></tr>
-  <tr><td>4</td><td><a href="execucao/04_silver_deputados.html">silver_deputados</a></td><td><code>02_silver_deputados.py</code></td><td>escopo, <code>MERGE</code> executado duas vezes e conferência contra a Bronze</td></tr>
-  <tr><td>5</td><td><a href="execucao/05_silver_despesas.html">silver_despesas</a></td><td><code>02_silver_despesas.py</code></td><td>chave, escopo, 8 regras de qualidade, <code>MERGE</code> executado duas vezes e conferência mês a mês</td></tr>
-  <tr><td>6</td><td><a href="execucao/06_silver_filiacao.html">silver_filiacao</a></td><td><code>02_silver_filiacao.py</code></td><td>períodos de filiação partidária, regras de qualidade e <code>MERGE</code></td></tr>
-  <tr><td>7</td><td><a href="execucao/07_gold.html">gold</a></td><td><code>03_gold.py</code></td><td>as quatro tabelas de resposta e a conferência contra a Silver</td></tr>
-  <tr><td>8</td><td><a href="execucao/08_conferencia.html">conferencia</a></td><td><code>04_conferencia.py</code></td><td>conferência de ponta a ponta (API até Gold) e prova de idempotência do pipeline inteiro</td></tr>
-</table>
-
-<h2>Resultado</h2>
-<table>
-  <tr><th>Conferência</th><th>Resultado</th></tr>
-  <tr><td>Lançamentos de 2025</td><td class="n">235.725</td></tr>
-  <tr><td>Gasto total de 2025 (Silver = Gold)</td><td class="n">R$ 264.147.764,85</td></tr>
-  <tr><td>API = Bronze = Silver = Gold, mês a mês</td><td>12 de 12 meses</td></tr>
-  <tr><td>Arquivos da landing carregados na Bronze</td><td>54 de 54</td></tr>
-  <tr><td>Tabelas iguais depois de executar o pipeline de novo</td><td>10 de 10</td></tr>
-  <tr><td>Linhas alteradas pelo 1º <code>MERGE</code> após nova extração do ano</td><td class="n">0</td></tr>
-</table>
-
-<footer>
-  Código, desenho das camadas e decisões no
-  <a href="https://github.com/ismaelmesquita28-coder/Lakehouse-camara-federal-despesas">repositório no GitHub</a>.
-  Desenvolvedor: Ismael Mesquita.
-</footer>
-
+<script src="assets/graficos.js"></script>
+<script></script>
 </body>
 </html>
