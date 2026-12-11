@@ -1,4 +1,4 @@
-# Lakehouse - Análise de Despesas da Câmara Federal
+# Lakehouse - Análise de Despesas com Cota Parlamentar da Câmara Federal de 2025
 
 Pipeline medalhão no Databricks Free Edition com a API de Dados Abertos da Câmara dos Deputados: da API até
 a Gold, com conferência em cada camada, `MERGE` idempotente e um Job descrito em `databricks.yml`.
