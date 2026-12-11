@@ -1,4 +1,4 @@
-# Databricks Asset Bundle: Lakehouse - Análise de Despesas da Câmara Federal
+# Databricks Asset Bundle: Lakehouse - Análise de Despesas com Cota Parlamentar da Câmara Federal de 2025
 # Pergunta: onde vai o dinheiro da cota parlamentar (CEAP)?
 #
 # O workspace vem do perfil do Databricks CLI (databricks auth login --host <url do workspace>);

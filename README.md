@@ -1,9 +1,9 @@
-# Lakehouse - Análise de Despesas da Câmara Federal
+# Lakehouse - Análise de Despesas com Cota Parlamentar da Câmara Federal de 2025
 
 Pipeline medalhão no Databricks Free Edition com a API de Dados Abertos da Câmara dos Deputados: da API até
 a Gold, com conferência em cada camada, `MERGE` idempotente e um Job descrito em `databricks.yml`.
 
-## Objetivo
+## 1. 🎯 Objetivo
 
 Transformar os dados públicos da cota parlamentar (CEAP), publicados lançamento a lançamento pela Câmara dos
 Deputados, em tabelas confiáveis que mostram para onde vai esse dinheiro: em que é gasto, quem recebe e como o gasto
@@ -23,7 +23,7 @@ Para isso, o projeto constrói um pipeline de dados com estas metas:
 Fora do escopo: anos anteriores a 2025, outras legislaturas além da 57 (o código aceita, mas não foi executado) e
 análise de irregularidades. As regras de qualidade marcam dados suspeitos; não julgam a despesa.
 
-## A pergunta
+## 2. ❓ A pergunta
 
 Onde vai o dinheiro da cota parlamentar (CEAP)?
 
@@ -39,9 +39,9 @@ A Câmara publica cada lançamento. A pergunta foi dividida em quatro, uma por t
 
 Total de 2025: R$ 264.147.764,85 em 235.725 lançamentos.
 
-As respostas também estão no dashboard `Cota parlamentar (CEAP)`, publicado pelo bundle (ver [Dashboard](#dashboard)).
+As respostas também estão no dashboard `Cota parlamentar (CEAP)`, publicado pelo bundle (ver [Dashboard](#10--dashboard)).
 
-## A API
+## 3. 🔌 A API
 
 `https://dadosabertos.camara.leg.br/api/v2`: pública, sem autenticação, JSON, paginada.
 
@@ -58,7 +58,7 @@ fictícios. Cada um gerou uma decisão documentada abaixo.
 Extração: páginas de 100 itens seguindo o link `next`; até 6 tentativas com espera crescente (1, 2, 4... segundos)
 em erro 429, 5xx ou de rede; o total de cada chamada (`X-Total-Count`) é salvo junto com o dado para conferência.
 
-## Desenho das camadas
+## 4. 🧱 Desenho das camadas
 
 ```mermaid
 flowchart TB
@@ -126,9 +126,9 @@ flowchart TB
 | Landing + Bronze | `src/01_bronze.py`: um notebook; o widget `topico` define endpoint, pasta e tabela | mês gravado inteiro ou não gravado; cada arquivo relido e conferido contra o `X-Total-Count` da API; Bronze conferida contra a landing |
 | Silver | `src/02_silver_deputados.py`, `src/02_silver_despesas.py`, `src/02_silver_filiacao.py` | `CREATE TABLE` com schema explícito e `COMMENT` em toda coluna; escopo escrito com contagens; regras de qualidade; `MERGE` executado duas vezes, e o 2º não altera nenhuma linha; Silver conferida contra a Bronze |
 | Gold | `src/03_gold.py` | `CREATE OR REPLACE`; `COMMENT` na tabela e em toda coluna; soma e número de lançamentos conferidos contra a Silver, no total e mês a mês, com diferença zero |
-| Conferência | `src/04_conferencia.py` | conferência de ponta a ponta (API até Gold) e prova de idempotência do pipeline inteiro (ver [Conferência e idempotência](#conferência-e-idempotência)) |
+| Conferência | `src/04_conferencia.py` | conferência de ponta a ponta (API até Gold) e prova de idempotência do pipeline inteiro (ver [Conferência e idempotência](#6--conferência-e-idempotência)) |
 
-## Grão, chave, versão e escopo
+## 5. 🔑 Grão, chave, versão e escopo
 
 | Tabela | Grão (1 linha =) | Chave | Versão | Escopo |
 |---|---|---|---|---|
@@ -137,7 +137,7 @@ flowchart TB
 | `bronze.historico_raw` | 1 extração do histórico dos deputados de uma legislatura | `_source_file` | `extraido_em` | idem |
 | `silver.deputados` | 1 deputado em 1 partido, numa legislatura | `(legislatura, id_deputado, sigla_partido)` | `_extraido_em`; atualiza só se a extração é mais recente e o `_hash_atributos` mudou | só a extração mais nova de cada legislatura; 22 linhas idênticas da API (879 para 857) removidas; 649 deputados, 185 com mais de um partido |
 | `silver.despesas` | 1 lançamento da cota | `id_despesa` = SHA-256 de `(id_deputado, ano, mes, tipo_despesa, cnpj_cpf_fornecedor, cod_documento, num_documento, parcela, data_documento, valor_documento)` + `seq` | `_extraido_em` + `_hash_atributos`, como acima; lançamento ausente da extração mais recente é apagado (`WHEN NOT MATCHED BY SOURCE`) | só a extração mais recente de cada `(ano, mes)`. Nenhuma linha é filtrada: estornos, telefonia sem documento, glosa nula e alertas de qualidade ficam, marcados (`estorno`, `dq_alertas`) |
-| `silver.filiacao_partidaria` | 1 período de um deputado em um partido | `(id_deputado, inicio)` | `_extraido_em` + `_hash_atributos` | eventos do histórico ordenados por data; um período novo a cada troca de partido; sem os registros de início de legislatura (data fixa, ver Decisões) |
+| `silver.filiacao_partidaria` | 1 período de um deputado em um partido | `(id_deputado, inicio)` | `_extraido_em` + `_hash_atributos` | eventos do histórico ordenados por data; um período novo a cada troca de partido; sem os registros de início de legislatura (data fixa, ver seção 7) |
 | `gold.gasto_por_tipo_mes` | 1 mês × 1 tipo de despesa | `(ano, mes, tipo_despesa)` | recalculada a cada execução | todos os lançamentos da Silver |
 | `gold.maiores_fornecedores` | 1 fornecedor (CNPJ/CPF) no período | `cnpj_cpf_fornecedor` | recalculada | sem os 4 CNPJs fictícios (ver abaixo); a conferência soma esse valor de volta |
 | `gold.gasto_por_uf_mes` | 1 mês × 1 UF | `(ano, mes, sigla_uf)` | recalculada | todos os lançamentos; UF tirada uma vez por deputado, para não repetir o gasto de quem trocou de partido |
@@ -155,9 +155,9 @@ maior que o documento, data no futuro), todas com 0 linhas. Outras 4 marcam a li
 faixa, data longe da competência, CNPJ/CPF inválido, líquido diferente de documento menos glosa). A contagem e a
 justificativa de cada regra estão na seção 4.1 do notebook.
 
-## Conferência e idempotência
+## 6. ✅ Conferência e idempotência
 
-### Conferência em cada camada
+### 6.1. 🔍 Conferência em cada camada
 
 | Camada | Onde | O que confere | Resultado no prod (ano de 2025) |
 |---|---|---|---|
@@ -190,7 +190,7 @@ Deputados: a API informa 879 itens, a Bronze tem 879, e a Silver tem 857, igual 
 distintos da Bronze. Histórico: a API informa 6.906 eventos, a Bronze tem 6.906, e a Silver soma 5.104, igual aos
 eventos com partido e data, sem os registros de início de legislatura.
 
-### Prova de idempotência
+### 6.2. 🔁 Prova de idempotência
 
 A idempotência é provada em três níveis. Todos interrompem o Job se falharem.
 
@@ -223,7 +223,7 @@ Prova do pipeline inteiro no prod ([run 760146181389869](https://dbc-b8936182-51
 As versões novas vêm do `COMMENT ON TABLE` da Bronze e dos dois `MERGE` de cada Silver: o histórico Delta registra
 a operação mesmo quando nenhuma linha é gravada.
 
-## Decisões
+## 7. 🧭 Decisões
 
 | Achado | Decisão |
 |---|---|
@@ -238,7 +238,7 @@ a operação mesmo quando nenhuma linha é gravada.
 | Os deputados que trocaram de partido somam 31% do gasto | o partido de cada despesa vem do histórico do mandato (`/deputados/{id}/historico`), pela data do documento |
 | No histórico, os registros "Partido no início da legislatura" vêm todos com a data 2023-02-01 00:00, um por legislatura do deputado (inclusive a 58) | excluídos dos períodos; na primeira execução geraram 132 chaves repetidas, detectadas pela regra de qualidade |
 
-## Rodar
+## 8. 🚀 Rodar
 
 O projeto é um Databricks Asset Bundle. O target `dev` grava no catálogo `camara_dev` com 3 meses; o `prod`
 grava em `camara` com o ano inteiro. Nenhum endereço de workspace fica no repositório: o bundle usa o perfil do
@@ -256,7 +256,7 @@ databricks bundle run -t prod lakehouse_camara_federal_despesas
 Cada execução extrai de novo os meses pedidos e a lista de deputados: a landing guarda todas as versões, e a Silver
 usa a mais nova de cada mês. Um mês leva cerca de 2 minutos (uma chamada por deputado); o ano inteiro, cerca de 17.
 
-## Job (`resources/lakehouse_camara_federal_despesas.job.yml`)
+## 9. 🔄 Job (`resources/lakehouse_camara_federal_despesas.job.yml`)
 
 ```mermaid
 flowchart LR
@@ -283,16 +283,16 @@ tentam de novo até 2 vezes (a API às vezes oscila, e tentar de novo é seguro)
 `conferencia` roda por último e executa de novo Bronze, Silver e Gold para provar a idempotência; leva cerca de
 5 minutos, no dev e no prod.
 
-### Execução de referência
+### 9.1. 🏁 Execução de referência
 
 [Run 760146181389869](https://dbc-b8936182-5138.cloud.databricks.com/jobs/34184031709909/runs/760146181389869) no prod (ano de 2025), a partir da `main`: 9 de 9 tasks com sucesso na 1ª
 tentativa, em 23 min 40 s, sendo 5 min 23 s da task `conferencia`. A Gold soma R$ 264.147.764,85 nas quatro tabelas,
 igual à Silver, nos 12 meses. O ano inteiro foi extraído de novo, e o 1º `MERGE` da Silver de despesas não alterou
 nenhuma linha: a Câmara não mudou nada desde a extração anterior. A conferência de ponta a ponta e a prova de
-idempotência estão em [Conferência e idempotência](#conferência-e-idempotência). O link abre só para quem tem
+idempotência estão em [Conferência e idempotência](#6--conferência-e-idempotência). O link abre só para quem tem
 acesso ao workspace do autor.
 
-## Dashboard
+## 10. 📊 Dashboard
 
 `resources/dashboard.yml` publica o dashboard AI/BI `Cota parlamentar (CEAP)`, definido em
 `dashboards/cota_parlamentar.lvdash.json`. As consultas usam o catálogo do target (`camara_dev` ou `camara`) e o
@@ -307,7 +307,7 @@ schema `gold`, e o SQL warehouse é encontrado pelo nome (`Serverless Starter Wa
 | Gasto médio por deputado e mês, por UF | `gold.gasto_por_uf_mes` |
 | Gasto médio por deputado e mês, por partido (5 ou mais deputados) | `gold.gasto_por_partido_mes` |
 
-## Chaves e credenciais
+## 11. 🔐 Chaves e credenciais
 
 A API da Câmara não usa chave: é pública, e o código não manda nenhum cabeçalho de autenticação (`chamar()` em
 `src/01_bronze.py` só envia `Accept: application/json`). A única credencial do projeto é a do Databricks CLI,
@@ -325,7 +325,7 @@ git log --all -p -- . ':!README.md' ':!.gitignore' | grep -i -E "^[+-].*($P)"  #
 
 O README e o `.gitignore` ficam fora da busca porque citam essas palavras. O `.gitignore` bloqueia `.databrickscfg`, `.env`, chaves (`*.pem`, `*.key`) e a pasta `.databricks/` do CLI.
 
-## Repositório e Git folder
+## 12. 📁 Repositório e Git folder
 
 - GitHub: https://github.com/ismaelmesquita28-coder/Lakehouse-camara-federal-despesas
 - Git folder no Databricks: `/Workspace/Users/<seu usuário>/Lakehouse-camara-federal-despesas`, ligado a este
