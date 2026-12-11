@@ -13,16 +13,14 @@
 # MAGIC | `gold.gasto_por_tipo_mes` | Em que o dinheiro é gasto, e como isso muda mês a mês? | 1 linha por mês e tipo de despesa |
 # MAGIC | `gold.maiores_fornecedores` | Quem recebe o dinheiro? | 1 linha por fornecedor (CNPJ/CPF) no período carregado |
 # MAGIC | `gold.gasto_por_uf_mes` | Quais estados gastam mais por deputado? | 1 linha por mês e UF |
+# MAGIC | `gold.gasto_por_partido_mes` | Quais partidos gastam mais por deputado? | 1 linha por mês e partido |
 # MAGIC
 # MAGIC | | |
 # MAGIC |---|---|
-# MAGIC | Entrada | `<catalogo>.silver.despesas` e `<catalogo>.silver.deputados` |
+# MAGIC | Entrada | `<catalogo>.silver.despesas`, `<catalogo>.silver.deputados` e `<catalogo>.silver.filiacao_partidaria` |
 # MAGIC | Medida | `valor_liquido`: valor debitado da cota, com estornos negativos |
 # MAGIC | Regra | `CREATE OR REPLACE`: tabelas pequenas e derivadas, recalculadas a cada execução. `COMMENT` na tabela e em todas as colunas. Soma de cada tabela conferida contra a Silver |
-# MAGIC
-# MAGIC Gasto por partido não é calculado: 163 deputados com gasto trocaram de partido na legislatura e somam 31% do
-# MAGIC valor, e a lista `/deputados` não informa a data da troca. Para isso seria necessário um novo tópico na Bronze
-# MAGIC (`/deputados/{id}/historico`, que traz as datas).
+
 
 # COMMAND ----------
 
@@ -32,6 +30,7 @@ dbutils.widgets.text("catalogo", "camara")
 CATALOGO  = dbutils.widgets.get("catalogo").strip()
 DESPESAS  = f"{CATALOGO}.silver.despesas"
 DEPUTADOS = f"{CATALOGO}.silver.deputados"
+FILIACAO  = f"{CATALOGO}.silver.filiacao_partidaria"
 GOLD      = f"{CATALOGO}.gold"
 
 spark.sql(f"CREATE SCHEMA IF NOT EXISTS {GOLD}")
@@ -195,7 +194,84 @@ display(spark.table(T_UF).orderBy("ano", "mes", "posicao_no_mes"))
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 4. Conferência contra a Silver
+# MAGIC ## 4. Gasto por partido e mês
+# MAGIC Deputados que trocaram de partido na legislatura somam cerca de 31% do gasto, então o partido de cada despesa é o
+# MAGIC da data dela, tirado de `silver.filiacao_partidaria`:
+# MAGIC
+# MAGIC | Decisão | Motivo |
+# MAGIC |---|---|
+# MAGIC | Data de referência = `data_documento`; sem data (telefonia), o último dia do mês de competência | é a data em que o gasto aconteceu |
+# MAGIC | Partido = o do período que contém a data de referência | um deputado que trocou de partido no meio do mês tem o gasto dividido pela data de cada documento |
+# MAGIC | Data anterior ao primeiro período do deputado: partido do primeiro período | documentos emitidos antes da posse (até 349 dias antes da competência); a contagem aparece abaixo |
+# MAGIC | Valor por deputado | o tamanho das bancadas varia muito, como nas UFs |
+
+# COMMAND ----------
+
+com_partido = spark.sql(f"""
+    WITH despesas AS (
+      SELECT *, coalesce(data_documento, last_day(make_date(ano, mes, 1))) AS data_ref FROM {DESPESAS}
+    ),
+    primeiro AS (
+      SELECT id_deputado, min_by(sigla_partido, inicio) AS partido_inicial FROM {FILIACAO} GROUP BY id_deputado
+    )
+    SELECT d.*, coalesce(f.sigla_partido, p.partido_inicial) AS sigla_partido, f.sigla_partido IS NULL AS antes_do_primeiro_periodo
+    FROM despesas d
+    LEFT JOIN {FILIACAO} f
+      ON f.id_deputado = d.id_deputado
+     AND cast(d.data_ref AS TIMESTAMP) >= f.inicio
+     AND (f.fim IS NULL OR cast(d.data_ref AS TIMESTAMP) < f.fim)
+    LEFT JOIN primeiro p ON p.id_deputado = d.id_deputado
+""")
+com_partido.createOrReplaceTempView("despesas_com_partido")
+
+atribuicao = spark.sql("""
+    SELECT count(*) AS lancamentos,
+           count_if(antes_do_primeiro_periodo) AS antes_do_primeiro_periodo,
+           count_if(sigla_partido IS NULL)     AS sem_partido
+    FROM despesas_com_partido
+""")
+display(atribuicao)
+assert atribuicao.first().sem_partido == 0, "despesa sem partido: deputado sem período em silver.filiacao_partidaria"
+
+# COMMAND ----------
+
+T_PARTIDO = criar_gold(
+    "gasto_por_partido_mes",
+    "Gasto da cota parlamentar por mês e partido do deputado na data de cada despesa. Pergunta: quais partidos gastam mais por deputado?",
+    {
+        "ano":                 "Ano de competência",
+        "mes":                 "Mês de competência, 1 a 12",
+        "sigla_partido":       "Partido do deputado na data da despesa",
+        "valor_liquido":       "Soma do valor que pesou na cota, em R$, já descontados os estornos",
+        "deputados_com_gasto": "Deputados do partido com pelo menos um lançamento no mês",
+        "valor_por_deputado":  "valor_liquido dividido por deputados_com_gasto, em R$",
+        "lancamentos":         "Quantidade de lançamentos",
+        "pct_do_mes":          "Participação do partido no gasto total do mês, em %",
+        "posicao_no_mes":      "Posição do partido no mês pelo valor_por_deputado, do maior (1) para o menor",
+    },
+    """
+    WITH agregado AS (
+      SELECT ano, mes, sigla_partido,
+             sum(valor_liquido)          AS valor_liquido,
+             count(DISTINCT id_deputado) AS deputados_com_gasto,
+             count(*)                    AS lancamentos
+      FROM despesas_com_partido
+      GROUP BY ano, mes, sigla_partido
+    )
+    SELECT ano, mes, sigla_partido, valor_liquido, deputados_com_gasto,
+           cast(valor_liquido / deputados_com_gasto AS DECIMAL(14,2))                         AS valor_por_deputado,
+           lancamentos,
+           round(100 * valor_liquido / sum(valor_liquido) OVER (PARTITION BY ano, mes), 2)  AS pct_do_mes,
+           rank() OVER (PARTITION BY ano, mes ORDER BY valor_liquido / deputados_com_gasto DESC) AS posicao_no_mes
+    FROM agregado
+    """,
+)
+display(spark.table(T_PARTIDO).orderBy("ano", "mes", "posicao_no_mes"))
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 5. Conferência contra a Silver
 # MAGIC Cada tabela deve somar o mesmo `valor_liquido` e o mesmo número de lançamentos que a Silver. Na tabela de
 # MAGIC fornecedores, o valor excluído (CNPJs fictícios) é somado de volta. Como os valores são `DECIMAL`, a diferença
 # MAGIC esperada é zero.
@@ -215,6 +291,8 @@ conferencia = spark.sql(f"""
       SELECT 'maiores_fornecedores',           sum(valor_liquido),          sum(lancamentos),                true                  FROM {T_FORN}
       UNION ALL
       SELECT 'gasto_por_uf_mes',               sum(valor_liquido),          sum(lancamentos),                false                 FROM {T_UF}
+      UNION ALL
+      SELECT 'gasto_por_partido_mes',          sum(valor_liquido),          sum(lancamentos),                false                 FROM {T_PARTIDO}
     )
     SELECT g.tabela,
            g.valor                                                          AS soma_na_gold,
@@ -236,11 +314,12 @@ assert conferencia.filter("NOT bate").count() == 0, "a soma de alguma tabela Gol
 # COMMAND ----------
 
 por_mes = spark.sql(f"""
-    SELECT s.ano, s.mes, s.valor AS silver, t.valor AS gold_tipo, u.valor AS gold_uf,
-           s.valor = t.valor AND s.valor = u.valor AS bate
+    SELECT s.ano, s.mes, s.valor AS silver, t.valor AS gold_tipo, u.valor AS gold_uf, p.valor AS gold_partido,
+           s.valor = t.valor AND s.valor = u.valor AND s.valor = p.valor AS bate
     FROM (SELECT ano, mes, sum(valor_liquido) AS valor FROM {DESPESAS} GROUP BY ALL) s
     JOIN (SELECT ano, mes, sum(valor_liquido) AS valor FROM {T_TIPO}  GROUP BY ALL) t USING (ano, mes)
     JOIN (SELECT ano, mes, sum(valor_liquido) AS valor FROM {T_UF}    GROUP BY ALL) u USING (ano, mes)
+    JOIN (SELECT ano, mes, sum(valor_liquido) AS valor FROM {T_PARTIDO} GROUP BY ALL) p USING (ano, mes)
     ORDER BY s.ano, s.mes
 """)
 display(por_mes)
