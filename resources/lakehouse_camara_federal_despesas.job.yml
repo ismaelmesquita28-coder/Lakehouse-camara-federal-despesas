@@ -50,6 +50,17 @@ resources:
           max_retries: 2
           min_retry_interval_millis: 120000
 
+        - task_key: bronze_historico
+          depends_on:
+            - task_key: setup
+          notebook_task:
+            notebook_path: ../src/01_bronze.py
+            base_parameters:
+              topico: historico
+              extrair: sim
+          max_retries: 2
+          min_retry_interval_millis: 120000
+
         # ---------- Silver: uma tabela por task; despesas espera também a Silver de deputados (regra de qualidade)
         - task_key: silver_deputados
           depends_on:
@@ -64,10 +75,18 @@ resources:
           notebook_task:
             notebook_path: ../src/02_silver_despesas.py
 
+        - task_key: silver_filiacao
+          depends_on:
+            - task_key: bronze_historico
+            - task_key: silver_deputados    # regra de qualidade: todo deputado tem ao menos um período
+          notebook_task:
+            notebook_path: ../src/02_silver_filiacao.py
+
         # ---------- Gold
         - task_key: gold
           depends_on:
             - task_key: silver_deputados
             - task_key: silver_despesas
+            - task_key: silver_filiacao
           notebook_task:
             notebook_path: ../src/03_gold.py

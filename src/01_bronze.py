@@ -8,8 +8,8 @@
 # MAGIC
 # MAGIC | | |
 # MAGIC |---|---|
-# MAGIC | Parâmetros | `catalogo`, `topico` (`deputados` ou `despesas`), `legislatura`, `ano`, `meses` (`1,2,3` ou `todos`), `extrair` (`sim`/`nao`) |
-# MAGIC | Entrada | API de Dados Abertos da Câmara: `/deputados` e `/deputados/{id}/despesas` |
+# MAGIC | Parâmetros | `catalogo`, `topico` (`deputados`, `despesas` ou `historico`), `legislatura`, `ano`, `meses` (`1,2,3` ou `todos`), `extrair` (`sim`/`nao`) |
+# MAGIC | Entrada | API de Dados Abertos da Câmara: `/deputados`, `/deputados/{id}/despesas` e `/deputados/{id}/historico` |
 # MAGIC | Saída | `landing/<topico>/...json` e `<catalogo>.bronze.<topico>_raw` |
 # MAGIC | Checkpoint | `checkpoints/<topico>`, um por tópico |
 # MAGIC | Regra | um notebook para todos os tópicos. O que muda entre tópicos fica no dicionário `TOPICOS`; um tópico novo é uma entrada nova nele |
@@ -28,6 +28,7 @@
 # MAGIC | `/deputados?idLegislatura=57` | 879 linhas para 649 deputados: quem trocou de partido aparece uma vez por partido | a Bronze guarda as 879 linhas; a Silver define o grão |
 # MAGIC | `/deputados/{id}/despesas` sem `ano` | só os últimos meses | sempre informar `ano` e `mes` |
 # MAGIC | Despesas por deputado | não há endpoint com todas as despesas do mês | uma chamada por deputado e mês, 6 em paralelo, com nova tentativa em 429/5xx |
+# MAGIC | `/deputados/{id}/historico` | linha do tempo do mandato (posse, licença, troca de partido), com data e hora; sem paginação: o parâmetro `itens` gera erro 400 | uma chamada por deputado, conferida contra o `X-Total-Count` |
 # MAGIC | `codDocumento` | não é único: a telefonia vem com `"0"` e `dataDocumento` nulo | a Silver usa uma chave composta |
 # MAGIC | `valorLiquido` | negativo na maior parte das linhas (jan/2025: cerca de 80%), com `valorDocumento` positivo | a Bronze guarda como veio; a Silver corrige o sinal |
 # MAGIC | Correções posteriores | reembolso, glosa e correções chegam semanas depois | cada extração gera um arquivo novo (`<carimbo>.json`) e a Bronze guarda todas as versões |
@@ -97,6 +98,15 @@ def paginar(caminho, params):
     return dados, total
 
 
+def buscar_inteiro(caminho, params=None):
+    """GET de um endpoint sem paginação, conferido com o X-Total-Count."""
+    r = chamar(caminho, params or {})
+    dados, total = r.json()["dados"], int(r.headers["X-Total-Count"])
+    if len(dados) != total:
+        raise ValueError(f"/{caminho}: X-Total-Count={total}, vieram {len(dados)}")
+    return dados, total
+
+
 def gravar(pasta, conteudo):
     """Grava em <LANDING>/<pasta>/<CARIMBO>.json."""
     destino = f"{LANDING}/{pasta}/{CARIMBO}.json"
@@ -127,9 +137,10 @@ def contar_deputados(conteudo):
 
 # ---------- despesas
 
-def extrair_despesas_mes(ids, mes):
+def por_deputado(ids, buscar, rotulo):
+    """Chama buscar(id) para cada deputado, em paralelo. Se algum falhar, nada é devolvido."""
     def de_um(id_deputado):
-        dados, total = paginar(f"deputados/{id_deputado}/despesas", {"ano": ANO, "mes": mes})
+        dados, total = buscar(id_deputado)
         return {"idDeputado": id_deputado, "total_api": total, "dados": dados}
 
     registros, falhas = [], []
@@ -141,11 +152,24 @@ def extrair_despesas_mes(ids, mes):
             except Exception as erro:
                 falhas.append((futuros[futuro], str(erro)))
 
-    # Mês com falha não é gravado: cada arquivo contém o mês completo.
+    # Com falha, o arquivo não é gravado: cada arquivo é completo.
     if falhas:
-        raise Exception(f"{ANO}-{mes:02d}: {len(falhas)} deputado(s) falharam, mês não gravado: {falhas[:5]}")
+        raise Exception(f"{rotulo}: {len(falhas)} deputado(s) falharam, arquivo não gravado: {falhas[:5]}")
+    return sorted(registros, key=lambda r: r["idDeputado"])
 
-    registros.sort(key=lambda r: r["idDeputado"])
+
+def contar_por_deputado(conteudo):
+    """(diz_a_api, veio, bate) de um arquivo com registros por deputado: soma e confere cada deputado."""
+    regs = conteudo["registros"]
+    diz  = sum(r["total_api"] for r in regs)
+    veio = sum(len(r["dados"]) for r in regs)
+    cada_um_bate = conteudo["deputados"] == len(regs) and all(r["total_api"] == len(r["dados"]) for r in regs)
+    return diz, veio, diz == veio and cada_um_bate
+
+
+def extrair_despesas_mes(ids, mes):
+    registros = por_deputado(
+        ids, lambda i: paginar(f"deputados/{i}/despesas", {"ano": ANO, "mes": mes}), f"{ANO}-{mes:02d}")
     gravar(pasta_de("despesas", mes=mes), {"extraido_em": CARIMBO, "deputados": len(ids), "registros": registros})
     return sum(r["total_api"] for r in registros)
 
@@ -167,13 +191,15 @@ def extrair_despesas():
         raise Exception(f"mês(es) com falha: {falhas}")
 
 
-def contar_despesas(conteudo):
-    """(diz_a_api, veio, bate) de um arquivo de despesas da landing, somando e conferindo cada deputado."""
-    regs = conteudo["registros"]
-    diz  = sum(r["total_api"] for r in regs)
-    veio = sum(len(r["dados"]) for r in regs)
-    cada_um_bate = conteudo["deputados"] == len(regs) and all(r["total_api"] == len(r["dados"]) for r in regs)
-    return diz, veio, diz == veio and cada_um_bate
+# ---------- historico
+
+def extrair_historico():
+    dados, _ = deputados_da_legislatura()
+    ids = sorted({d["id"] for d in dados})
+    registros = por_deputado(ids, lambda i: buscar_inteiro(f"deputados/{i}/historico"), f"historico {LEGISLATURA}")
+    n = sum(r["total_api"] for r in registros)
+    print(f"legislatura {LEGISLATURA}: {len(ids)} deputados, {n} registros de histórico")
+    gravar(pasta_de("historico"), {"extraido_em": CARIMBO, "deputados": len(ids), "registros": registros})
 
 # COMMAND ----------
 
@@ -214,7 +240,7 @@ TOPICOS = {
         "pasta":    "ano={ano}/mes={mes:02d}",
         "particao": "ano,mes",
         "extrair":  extrair_despesas,
-        "contar":   contar_despesas,
+        "contar":   contar_por_deputado,
         "conferir_bronze": """
             SELECT ano, mes, extraido_em, deputados,
                    aggregate(registros, 0L, (acc, r) -> acc + r.total_api)     AS diz_a_api,
@@ -224,6 +250,23 @@ TOPICOS = {
                    AND deputados = size(registros)                             AS bate
             FROM {tabela}
             ORDER BY ano, mes, extraido_em""",
+    },
+    "historico": {
+        "descricao": "Bronze do histórico dos deputados (posse, licença, troca de partido): 1 linha = 1 extração de uma legislatura, JSON como veio (registros por deputado, com total_api)",
+        "endpoint": "/deputados/{id}/historico  (um por deputado da legislatura, sem paginação)",
+        "pasta":    "legislatura={legislatura}",
+        "particao": "legislatura",
+        "extrair":  extrair_historico,
+        "contar":   contar_por_deputado,
+        "conferir_bronze": """
+            SELECT legislatura, extraido_em, deputados,
+                   aggregate(registros, 0L, (acc, r) -> acc + r.total_api)     AS diz_a_api,
+                   aggregate(registros, 0L, (acc, r) -> acc + size(r.dados))   AS na_bronze,
+                   aggregate(registros, 0L, (acc, r) -> acc + r.total_api)
+                     = aggregate(registros, 0L, (acc, r) -> acc + size(r.dados))
+                   AND deputados = size(registros)                             AS bate
+            FROM {tabela}
+            ORDER BY legislatura, extraido_em""",
     },
 }
 
@@ -311,7 +354,7 @@ else:
 # MAGIC | Tópico | Total da API | Contagem no arquivo |
 # MAGIC |---|---|---|
 # MAGIC | `deputados` | `X-Total-Count` de `/deputados` | `len(dados)` |
-# MAGIC | `despesas` | `X-Total-Count` de cada deputado, somado no mês | `len(dados)` de cada deputado, somado, e número de deputados |
+# MAGIC | `despesas`, `historico` | `X-Total-Count` de cada deputado, somado no arquivo | `len(dados)` de cada deputado, somado, e número de deputados |
 # MAGIC
 # MAGIC Se algum arquivo divergir, o Job falha nesta etapa.
 
